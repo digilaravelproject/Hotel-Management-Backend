@@ -78,12 +78,12 @@ class HotelFacilityController extends Controller
 
         $request->validate([
             'title' => 'required|string|max:255',
-            'description' => 'nullable|string|max:250',
+            'description' => 'nullable|string|max:600',
             'features' => 'nullable|array|max:4',
             'features.*' => 'nullable|string|max:100',
             'image' => 'required|image|mimes:jpeg,jpg,png,webp,svg|max:5120',
         ], [
-            'description.max' => 'Description payload cannot exceed 250 characters.',
+            'description.max' => 'Description payload cannot exceed 600 characters.',
             'features.max' => 'You can specify a maximum of 4 features.',
             'image.required' => 'Please upload a 16:9 image for this facility.',
             'image.max' => 'The image file size must not exceed 5MB.',
@@ -142,12 +142,12 @@ class HotelFacilityController extends Controller
 
         $request->validate([
             'title' => 'required|string|max:255',
-            'description' => 'nullable|string|max:250',
+            'description' => 'nullable|string|max:600',
             'features' => 'nullable|array|max:4',
             'features.*' => 'nullable|string|max:100',
             'image' => 'nullable|image|mimes:jpeg,jpg,png,webp,svg|max:5120',
         ], [
-            'description.max' => 'Description payload cannot exceed 250 characters.',
+            'description.max' => 'Description payload cannot exceed 600 characters.',
             'features.max' => 'You can specify a maximum of 4 features.',
             'image.max' => 'The image file size must not exceed 5MB.',
         ]);

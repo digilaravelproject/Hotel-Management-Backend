@@ -411,7 +411,7 @@
                             <textarea id="facilityDescriptionInput" 
                                       name="description" 
                                       rows="4" 
-                                      maxlength="250" 
+                                      maxlength="600" 
                                       oninput="updateCharCounter(this)" 
                                       placeholder="Operating hours, location on floor, dress code..." 
                                       class="w-full p-3 bg-white border border-slate-200 rounded-2xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 transition-all resize-none"></textarea>
@@ -419,7 +419,7 @@
                             <div class="flex items-center justify-between text-[10px] font-bold">
                                 <span id="charLimitWarning" class="text-slate-400 font-medium">Character Limit</span>
                                 <span id="charCounter" class="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-100">
-                                    250 left
+                                    600 left
                                 </span>
                             </div>
                         </div>
@@ -538,7 +538,7 @@
     }
 
     function updateCharCounter(textarea) {
-        const maxLength = 250;
+        const maxLength = 600;
         const currentLength = textarea ? textarea.value.length : 0;
         const remaining = maxLength - currentLength;
         const counterEl = document.getElementById('charCounter');

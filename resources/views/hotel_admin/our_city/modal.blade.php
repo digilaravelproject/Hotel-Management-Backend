@@ -109,7 +109,7 @@
                             <textarea id="cityDescriptionInput" 
                                       name="description" 
                                       rows="4" 
-                                      maxlength="500" 
+                                      maxlength="600" 
                                       oninput="updateCharCounter(this)" 
                                       placeholder="Brief history, significance, opening hours, or guest tips..." 
                                       class="w-full p-3 bg-white border border-slate-200 rounded-2xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all resize-none"></textarea>
@@ -117,7 +117,7 @@
                             <div class="flex items-center justify-between text-[10px] font-bold">
                                 <span class="text-slate-400 font-medium">Character Limit</span>
                                 <span id="charCounter" class="text-amber-600 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200">
-                                    500 left
+                                    600 left
                                 </span>
                             </div>
                         </div>

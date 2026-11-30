@@ -508,7 +508,7 @@
     }
 
     function updateCharCounter(textarea) {
-        const max = 500;
+        const max = 600;
         const len = textarea ? textarea.value.length : 0;
         const remaining = max - len;
         const counterEl = document.getElementById('charCounter');

@@ -279,12 +279,12 @@ class OurCityController extends Controller
         $request->validate([
             'sr_no' => 'required|integer|min:1',
             'title' => 'required|string|max:255',
-            'description' => 'nullable|string|max:500',
+            'description' => 'nullable|string|max:600',
             'attractions' => 'nullable|array|max:4',
             'attractions.*' => 'nullable|string|max:100',
             'image' => 'nullable|image|mimes:jpeg,jpg,png,webp,svg|max:5120',
         ], [
-            'description.max' => 'Description payload cannot exceed 500 characters.',
+            'description.max' => 'Description payload cannot exceed 600 characters.',
             'attractions.max' => 'You can specify a maximum of 4 highlights or tags.',
             'image.max' => 'The image file size must not exceed 5MB.',
             'image.mimes' => 'Only JPG, JPEG, PNG, WEBP, and SVG image formats are allowed.',
