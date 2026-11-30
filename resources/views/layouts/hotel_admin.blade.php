@@ -213,12 +213,12 @@
                                 <span>Hotel Amenities</span>
                             </a>
                             <a href="{{ route('hotel.room-infos.index') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-bold transition-all {{ Request::routeIs('hotel.room-infos.*') ? 'bg-white text-[#150A42] shadow-md shadow-black/20' : 'text-purple-200/70 hover:text-white hover:bg-white/10' }}">
-                                <i class="fa-solid fa-bed text-xs w-4 text-center {{ Request::routeIs('hotel.room-infos.*') ? 'text-[#150A42]' : 'text-purple-300' }}"></i>
-                                <span>Room Information</span>
+                                <i class="fa-solid fa-circle-info text-xs w-4 text-center {{ Request::routeIs('hotel.room-infos.*') ? 'text-[#150A42]' : 'text-purple-300' }}"></i>
+                                <span>About Us</span>
                             </a>
                             <a href="{{ route('hotel.facilities.index') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-bold transition-all {{ Request::routeIs('hotel.facilities.*') ? 'bg-white text-[#150A42] shadow-md shadow-black/20' : 'text-purple-200/70 hover:text-white hover:bg-white/10' }}">
-                                <i class="fa-solid fa-hotel text-xs w-4 text-center {{ Request::routeIs('hotel.facilities.*') ? 'text-[#150A42]' : 'text-purple-300' }}"></i>
-                                <span>Hotel Facilities</span>
+                                <i class="fa-solid fa-utensils text-xs w-4 text-center {{ Request::routeIs('hotel.facilities.*') ? 'text-[#150A42]' : 'text-purple-300' }}"></i>
+                                <span>Bar & Restaurant</span>
                             </a>
                             <a href="{{ route('hotel.our-city.index') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-bold transition-all {{ Request::routeIs('hotel.our-city.*') ? 'bg-white text-[#150A42] shadow-md shadow-black/20' : 'text-purple-200/70 hover:text-white hover:bg-white/10' }}">
                                 <i class="fa-solid fa-city text-xs w-4 text-center {{ Request::routeIs('hotel.our-city.*') ? 'text-[#150A42]' : 'text-purple-300' }}"></i>

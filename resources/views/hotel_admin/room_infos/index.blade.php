@@ -1,7 +1,7 @@
 @extends('layouts.hotel_admin')
 
-@section('title', 'Manage Room Info - Hotel Admin')
-@section('page_title', 'Room Information Management')
+@section('title', 'Manage About Us - Hotel Admin')
+@section('page_title', 'About Us Management')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
@@ -15,14 +15,14 @@
                 <span>/</span>
                 <span class="text-slate-600">TV Content</span>
                 <span>/</span>
-                <span class="text-indigo-600 font-bold">Room Information</span>
+                <span class="text-indigo-600 font-bold">About Us</span>
             </div>
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-                    <i class="fa-solid fa-bed text-lg"></i>
+                    <i class="fa-solid fa-circle-info text-lg"></i>
                 </div>
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Room Information</h2>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">About Us</h2>
                     <p class="text-xs text-slate-500 font-medium">Configure room categories, layout highlights, up to 4 specifications, and 16:9 widescreen visuals for guest TVs.</p>
                 </div>
             </div>
