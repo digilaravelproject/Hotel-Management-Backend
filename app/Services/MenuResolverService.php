@@ -19,7 +19,7 @@ class MenuResolverService
             'hotel_menu'           => ['name' => 'Hotel Information', 'icon' => 'assets/images/icons/hotelinfo.png', 'is_container' => true],
             'amenities'            => ['name' => 'Amenities', 'icon' => 'assets/images/icons/roomservice.png', 'is_container' => false],
             'room_info'            => ['name' => 'About Us', 'icon' => 'assets/images/icons/amenities.png', 'is_container' => false],
-            'hotel_info'           => ['name' => 'Bar & Restaurant', 'icon' => 'assets/images/icons/hotelinfo.png', 'is_container' => false],
+            'hotel_info'           => ['name' => 'Bar & Restaurant', 'icon' => 'assets/images/icons/restaurants.png', 'is_container' => false],
             'apps'                 => ['name' => 'Applications', 'icon' => 'assets/images/icons/apps.png', 'is_container' => false],
             'language'             => ['name' => 'Language', 'icon' => 'assets/images/icons/languages.png', 'is_container' => false],
             'livetv'               => ['name' => 'Live TV', 'icon' => 'assets/images/icons/livetv.png', 'is_container' => false],
@@ -81,7 +81,7 @@ class MenuResolverService
                     [
                         'id' => 'hotel_info',
                         'name' => 'Bar & Restaurant',
-                        'icon' => 'assets/images/icons/hotelinfo.png',
+                        'icon' => 'assets/images/icons/restaurants.png',
                         'status' => 'show',
                     ],
                 ],

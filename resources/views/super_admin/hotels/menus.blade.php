@@ -575,7 +575,7 @@
     // FontAwesome icon lookup for each catalog item
     const iconMap = {
         'hotel_menu': 'fa-hotel',
-        'hotel_info': 'fa-circle-info',
+        'hotel_info': 'fa-utensils',
         'room_info': 'fa-bed',
         'amenities': 'fa-bell-concierge',
         'apps': 'fa-shapes',
