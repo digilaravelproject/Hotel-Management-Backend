@@ -16,7 +16,7 @@ class MenuResolverService
     public static function getItemCatalog(): array
     {
         return [
-            'hotel_menu'           => ['name' => 'Hotel Information', 'icon' => 'assets/images/icons/hotelinfo.png', 'is_container' => true],
+            'hotel_menu'           => ['name' => 'Hotel Information', 'icon' => 'assets/images/icons/hotel_menu.png', 'is_container' => true],
             'amenities'            => ['name' => 'Amenities', 'icon' => 'assets/images/icons/roomservice.png', 'is_container' => false],
             'room_info'            => ['name' => 'About Us', 'icon' => 'assets/images/icons/about_us.png', 'is_container' => false],
             'hotel_info'           => ['name' => 'Bar & Restaurant', 'icon' => 'assets/images/icons/restaurants.png', 'is_container' => false],
@@ -63,7 +63,7 @@ class MenuResolverService
             [
                 'id' => 'hotel_menu',
                 'name' => 'Hotel Information',
-                'icon' => 'assets/images/icons/hotelinfo.png',
+                'icon' => 'assets/images/icons/hotel_menu.png',
                 'status' => 'show',
                 'sub_menus' => [
                     [
