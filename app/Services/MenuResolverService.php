@@ -34,10 +34,30 @@ class MenuResolverService
 
     /**
      * Standard nested default menu tree matching window.MENU_DATA specification.
+     * Fetches custom Super Admin default menu if configured in AppSetting, otherwise falls back to hardcoded defaults.
      *
      * @return array<int, array<string, mixed>>
      */
     public static function getDefaultMenus(): array
+    {
+        try {
+            $settings = \App\Models\AppSetting::getSettings();
+            if ($settings && !empty($settings->default_menu_settings) && is_array($settings->default_menu_settings)) {
+                return (new self())->resolveTree($settings->default_menu_settings);
+            }
+        } catch (\Throwable $e) {
+            // Graceful fallback to factory defaults
+        }
+
+        return self::getHardcodedDefaultMenus();
+    }
+
+    /**
+     * Hardcoded base factory default menu tree.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getHardcodedDefaultMenus(): array
     {
         return [
             [

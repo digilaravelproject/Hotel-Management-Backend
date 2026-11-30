@@ -18,6 +18,7 @@ class AppSetting extends Model
         'contact_email',
         'contact_phone',
         'default_theme_id',
+        'default_menu_settings',
         'turnstile_enabled',
         'turnstile_site_key',
         'turnstile_secret_key',
@@ -25,6 +26,7 @@ class AppSetting extends Model
 
     protected $casts = [
         'default_theme_id' => 'integer',
+        'default_menu_settings' => 'array',
         'turnstile_enabled' => 'boolean',
     ];
 

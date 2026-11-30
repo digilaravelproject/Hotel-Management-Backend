@@ -43,6 +43,9 @@ Route::middleware(['super_admin', '2fa'])->prefix('super-admin')->name('super-ad
     Route::post('/2fa/disable', [\App\Http\Controllers\TwoFactorController::class, 'disable'])->name('2fa.disable');
 
     // Hotels CRUD, Status Toggles, and Super Admin Checkout
+    Route::get('/menus/default', [\App\Http\Controllers\SuperAdmin\MenuController::class, 'defaultIndex'])->name('menus.default');
+    Route::post('/menus/default', [\App\Http\Controllers\SuperAdmin\MenuController::class, 'updateDefault'])->name('menus.default.update');
+    Route::post('/menus/default/reset', [\App\Http\Controllers\SuperAdmin\MenuController::class, 'resetDefault'])->name('menus.default.reset');
     Route::post('/hotels/{id}/toggle-status', [SuperHotelController::class, 'toggleStatus'])->name('hotels.toggle-status');
     Route::post('/hotels/{id}/toggle-approval', [SuperHotelController::class, 'toggleApproval'])->name('hotels.toggle-approval');
     Route::get('/hotels/{id}/menus', [\App\Http\Controllers\SuperAdmin\MenuController::class, 'edit'])->name('hotels.menus');

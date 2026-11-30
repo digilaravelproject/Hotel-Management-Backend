@@ -360,4 +360,177 @@ HTML;
 
         return response($html)->header('Content-Type', 'text/html; charset=UTF-8');
     }
+
+    /**
+     * Show Master Default TV Menu Hierarchy builder for Super Admin.
+     */
+    public function defaultIndex()
+    {
+        try {
+            $settings = \App\Models\AppSetting::getSettings();
+            $currentTree = MenuResolverService::getDefaultMenus();
+            $defaultTree = MenuResolverService::getHardcodedDefaultMenus();
+            $itemCatalog = MenuResolverService::getItemCatalog();
+
+            // Fetch Active Theme for preview
+            $selectedThemeId = (int) ($settings->default_theme_id ?? 1);
+            $activeTemplate = \App\Models\TvTemplate::where('theme_id', $selectedThemeId)
+                ->where('is_active', true)
+                ->orderBy('id', 'desc')
+                ->first()
+                ?? \App\Models\TvTemplate::where('theme_id', $selectedThemeId)->orderBy('id', 'desc')->first()
+                ?? \App\Models\TvTemplate::where('is_active', true)->orderBy('id', 'desc')->first();
+
+            $themePreviewUrl = ($activeTemplate && !empty($activeTemplate->extracted_path)) 
+                ? route('super-admin.templates.preview', $activeTemplate->id) 
+                : null;
+
+            $themePreviewImage = ($activeTemplate && !empty($activeTemplate->preview_image)) ? asset($activeTemplate->preview_image) : null;
+            $themeName = $activeTemplate ? ($activeTemplate->theme_name ?? 'Theme #' . $activeTemplate->theme_id) : ('Theme #' . $selectedThemeId);
+            $themeVersion = $activeTemplate ? $activeTemplate->version : '1.0';
+
+            $totalHotelsCount = \App\Models\HotelAdmin::count();
+            $hotelsWithCustomMenus = \App\Models\HotelAdmin::whereNotNull('global_menu_settings')->count();
+            $hotelsWithDefaultMenus = max(0, $totalHotelsCount - $hotelsWithCustomMenus);
+
+            return view('super_admin.menus.default', compact(
+                'settings',
+                'currentTree', 
+                'defaultTree', 
+                'itemCatalog',
+                'selectedThemeId',
+                'activeTemplate',
+                'themePreviewUrl',
+                'themePreviewImage',
+                'themeName',
+                'themeVersion',
+                'totalHotelsCount',
+                'hotelsWithCustomMenus',
+                'hotelsWithDefaultMenus'
+            ));
+        } catch (\Throwable $e) {
+            Log::error('SuperAdmin\MenuController@defaultIndex Error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return redirect()->route('super-admin.dashboard')->with('error', 'Unable to load default menus: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Update Master Default TV Menu Hierarchy in AppSetting.
+     */
+    public function updateDefault(Request $request)
+    {
+        try {
+            $rawMenus = $request->input('menus_hierarchy');
+            if (is_string($rawMenus)) {
+                $decoded = json_decode($rawMenus, true);
+                $rawMenus = (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) ? $decoded : [];
+            }
+
+            if (!is_array($rawMenus) || empty($rawMenus)) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Invalid or empty menu hierarchy provided.'
+                ], 422);
+            }
+
+            $sanitizedTree = $this->menuResolver->sanitizeTree($rawMenus);
+
+            $settings = \App\Models\AppSetting::getSettings();
+            $settings->update([
+                'default_menu_settings' => $sanitizedTree,
+            ]);
+            \App\Models\AppSetting::flushSettingsCache();
+
+            $applyToAll = $request->boolean('apply_to_all');
+            $updatedHotelsCount = 0;
+
+            if ($applyToAll) {
+                // Overwrite all existing hotels' custom menus with this master default template
+                $updatedHotelsCount = \App\Models\HotelAdmin::query()->update([
+                    'global_menu_settings' => $sanitizedTree,
+                ]);
+            }
+
+            // Invalidate TV caches across all hotels in real-time
+            \App\Services\TvVersionCacheService::clearAllHotelsCache();
+
+            $msg = $applyToAll
+                ? "Master Default Menu updated and successfully applied to all {$updatedHotelsCount} hotels!"
+                : "Master Default Menu updated successfully. All hotels using default menus are now synced.";
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => $msg,
+                    'data' => $sanitizedTree,
+                    'applied_to_all' => $applyToAll,
+                    'hotels_count' => $updatedHotelsCount,
+                ]);
+            }
+
+            return redirect()->back()->with('success', $msg);
+        } catch (\Throwable $e) {
+            Log::error('SuperAdmin\MenuController@updateDefault Error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Failed to update master default menu. Please check your configuration and try again.',
+                ], 500);
+            }
+
+            return back()->with('error', 'Failed to update master default menu. Please try again.');
+        }
+    }
+
+    /**
+     * Reset Master Default TV Menu back to original factory defaults.
+     */
+    public function resetDefault(Request $request)
+    {
+        try {
+            $settings = \App\Models\AppSetting::getSettings();
+            $settings->update([
+                'default_menu_settings' => null,
+            ]);
+            \App\Models\AppSetting::flushSettingsCache();
+
+            $applyToAll = $request->boolean('apply_to_all');
+            if ($applyToAll) {
+                \App\Models\HotelAdmin::query()->update([
+                    'global_menu_settings' => null,
+                ]);
+            }
+
+            \App\Services\TvVersionCacheService::clearAllHotelsCache();
+
+            $factoryDefaults = MenuResolverService::getHardcodedDefaultMenus();
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Master TV Menu reset to original factory defaults!',
+                    'data' => $factoryDefaults,
+                ]);
+            }
+
+            return redirect()->back()->with('success', 'Master TV Menu reset to original factory defaults successfully.');
+        } catch (\Throwable $e) {
+            Log::error('SuperAdmin\MenuController@resetDefault Error: ' . $e->getMessage());
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Failed to reset master default menu.',
+                ], 500);
+            }
+
+            return back()->with('error', 'Failed to reset master default menu.');
+        }
+    }
 }
