@@ -18,8 +18,8 @@ class MenuResolverService
         return [
             'hotel_menu'           => ['name' => 'Hotel Information', 'icon' => 'assets/images/icons/hotelinfo.png', 'is_container' => true],
             'amenities'            => ['name' => 'Amenities', 'icon' => 'assets/images/icons/roomservice.png', 'is_container' => false],
-            'room_info'            => ['name' => 'Room', 'icon' => 'assets/images/icons/amenities.png', 'is_container' => false],
-            'hotel_info'           => ['name' => 'Facilities', 'icon' => 'assets/images/icons/hotelinfo.png', 'is_container' => false],
+            'room_info'            => ['name' => 'About Us', 'icon' => 'assets/images/icons/amenities.png', 'is_container' => false],
+            'hotel_info'           => ['name' => 'Bar & Restaurant', 'icon' => 'assets/images/icons/hotelinfo.png', 'is_container' => false],
             'apps'                 => ['name' => 'Applications', 'icon' => 'assets/images/icons/apps.png', 'is_container' => false],
             'language'             => ['name' => 'Language', 'icon' => 'assets/images/icons/languages.png', 'is_container' => false],
             'livetv'               => ['name' => 'Live TV', 'icon' => 'assets/images/icons/livetv.png', 'is_container' => false],
@@ -47,20 +47,20 @@ class MenuResolverService
                 'status' => 'show',
                 'sub_menus' => [
                     [
+                        'id' => 'room_info',
+                        'name' => 'About Us',
+                        'icon' => 'assets/images/icons/amenities.png',
+                        'status' => 'show',
+                    ],
+                    [
                         'id' => 'amenities',
                         'name' => 'Amenities',
                         'icon' => 'assets/images/icons/roomservice.png',
                         'status' => 'show',
                     ],
                     [
-                        'id' => 'room_info',
-                        'name' => 'Room',
-                        'icon' => 'assets/images/icons/amenities.png',
-                        'status' => 'show',
-                    ],
-                    [
                         'id' => 'hotel_info',
-                        'name' => 'Facilities',
+                        'name' => 'Bar & Restaurant',
                         'icon' => 'assets/images/icons/hotelinfo.png',
                         'status' => 'show',
                     ],
@@ -305,9 +305,9 @@ class MenuResolverService
 
                     $subName = !empty($subItem['name']) ? (string) $subItem['name'] : $subMeta['name'];
                     if ($subId === 'hotel_info') {
-                        $subName = 'Facilities';
+                        $subName = 'Bar & Restaurant';
                     } elseif ($subId === 'room_info') {
-                        $subName = 'Room';
+                        $subName = 'About Us';
                     } elseif ($subId === 'amenities') {
                         $subName = 'Amenities';
                     }
@@ -320,11 +320,11 @@ class MenuResolverService
                     ];
                 }
 
-                // Strictly enforce sub-menu order under Hotel Information: Amenities (1) -> Room (2) -> Facilities (3)
+                // Strictly enforce sub-menu order under Hotel Information: About Us (1) -> Amenities (2) -> Bar & Restaurant (3)
                 if ($id === 'hotel_menu' && !empty($subMenus)) {
                     $subOrderMap = [
-                        'amenities'  => 1,
-                        'room_info'  => 2,
+                        'room_info'  => 1,
+                        'amenities'  => 2,
                         'hotel_info' => 3,
                     ];
                     usort($subMenus, function ($a, $b) use ($subOrderMap) {
