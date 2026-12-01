@@ -232,6 +232,11 @@ class TvLoginResource extends JsonResource
                         'logo_image' => $hotel->hotel_logo ? asset($hotel->hotel_logo) : null,
                         'cover_image' => $hotel->hotel_image ? asset($hotel->hotel_image) : null,
                         'slider_images' => $sliders,
+                        'background_video' => $hotel->background_video
+                            ? (str_starts_with($hotel->background_video, 'http')
+                                ? $hotel->background_video
+                                : asset($hotel->background_video))
+                            : null,
                     ],
                     'active_plan' => [
                         'plan_name' => $plan ? $plan->name : 'N/A',

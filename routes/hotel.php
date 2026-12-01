@@ -57,6 +57,7 @@ Route::middleware(['hotel_admin', '2fa'])->group(function () {
     Route::get('/hotel/hotel-info', [ProfileController::class, 'showHotelInfoForm'])->name('hotel.hotel-info');
     Route::post('/hotel/hotel-info', [ProfileController::class, 'updateHotelInfo']);
     Route::post('/hotel/hotel-info/delete-slider', [ProfileController::class, 'deleteSliderImage'])->name('hotel.hotel-info.delete-slider');
+    Route::post('/hotel/hotel-info/delete-background-video', [ProfileController::class, 'deleteBackgroundVideo'])->name('hotel.hotel-info.delete-background-video');
     Route::post('/hotel/hotel-info/delete-gallery', [ProfileController::class, 'deleteGalleryImage'])->name('hotel.hotel-info.delete-gallery');
     Route::post('/hotel/hotel-info/gallery/store', [ProfileController::class, 'storeGalleryItem'])->name('hotel.hotel-info.gallery.store');
     Route::post('/hotel/hotel-info/gallery/{id}/update', [ProfileController::class, 'updateGalleryItem'])->name('hotel.hotel-info.gallery.update');
