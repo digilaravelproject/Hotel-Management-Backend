@@ -45,7 +45,6 @@ class HotelAdmin extends Authenticatable
         'hotel_amenities',
         'slider_images',
         'hotel_gallery_images',
-        'background_video',
         'purchase_date',
         'expiry_date',
         'auto_renew',

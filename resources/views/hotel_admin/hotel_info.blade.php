@@ -395,54 +395,6 @@
                 </div>
             </div>
 
-            <!-- SECTION 4B: Smart TV Background Video (HLS / MP4) -->
-            <div class="p-5 sm:p-7 rounded-[28px] bg-[#F8F9FD] border border-slate-200/90 space-y-5 shadow-2xs">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
-                    <div class="space-y-1">
-                        <label class="text-sm font-black text-slate-900 flex items-center space-x-2">
-                            <i class="fa-solid fa-film text-purple-600 text-base"></i>
-                            <span>Smart TV Background Video (1080p Loop)</span>
-                        </label>
-                        <p class="text-xs text-slate-500 font-medium">Streams smoothly on TV home screen with automatic chunk caching and instant Cover Photo fallback when offline.</p>
-                    </div>
-                    @if(!empty($hotelAdmin->background_video))
-                        <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-50 border border-emerald-200 text-emerald-700 shrink-0">
-                            <i class="fa-solid fa-circle-check mr-1"></i> Active Video
-                        </span>
-                    @endif
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="space-y-2">
-                        <label class="block text-xs font-bold text-slate-700">Upload Pre-Compressed Video (.mp4 or HLS .zip)</label>
-                        <input type="file" name="background_video_file" accept=".mp4,.webm,.zip"
-                               class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#150A42] file:text-white hover:file:bg-[#1f105e] file:transition-all cursor-pointer">
-                        <p class="text-[10px] text-slate-400 font-medium">Recommended: HLS .zip (master.m3u8 + .ts chunks) or 1080p H.264 Level 4.0 .mp4 (max 200MB).</p>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="block text-xs font-bold text-slate-700">Or Direct Stream URL (.m3u8 / .mp4)</label>
-                        <input type="text" name="background_video_url" value="{{ old('background_video_url', $hotelAdmin->background_video) }}"
-                               placeholder="https://app.paxtvlauncher.com/tv-media/w-hotel/master.m3u8"
-                               class="w-full px-4 py-2.5 bg-white border border-slate-200/90 rounded-2xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#150A42] focus:ring-4 focus:ring-purple-500/10">
-                        <p class="text-[10px] text-slate-400 font-medium">Use `/tv-media/...` path (never `/uploads/` or `/storage/`).</p>
-                    </div>
-                </div>
-
-                @if(!empty($hotelAdmin->background_video))
-                    <div class="flex items-center justify-between gap-3 p-3.5 bg-white rounded-2xl border border-slate-200">
-                        <div class="text-xs font-mono text-slate-700 truncate">
-                            <span class="font-bold text-slate-900">Current:</span> {{ $hotelAdmin->background_video }}
-                        </div>
-                        <button type="button" onclick="document.getElementById('deleteBgVideoForm').submit()"
-                                class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-xs flex items-center space-x-1.5 shrink-0 cursor-pointer">
-                            <i class="fa-regular fa-trash-can text-xs"></i>
-                            <span>Delete Video</span>
-                        </button>
-                    </div>
-                @endif
-            </div>
-
             <!-- Submit Controls Bar -->
             <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
                 <a href="{{ route('hotel.dashboard') }}" class="px-6 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs text-center transition-all shadow-2xs">
@@ -482,10 +434,6 @@
 <form id="deleteSliderForm" action="{{ route('hotel.hotel-info.delete-slider') }}" method="POST" class="hidden">
     @csrf
     <input type="hidden" name="image_path" id="deleteSliderImagePath">
-</form>
-
-<form id="deleteBgVideoForm" action="{{ route('hotel.hotel-info.delete-background-video') }}" method="POST" class="hidden">
-    @csrf
 </form>
 @endsection
 

@@ -45,63 +45,6 @@ class ProfileController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
-        // Handle background video upload (.mp4 / .webm / HLS .zip) or direct URL
-        if ($request->hasFile('background_video_file')) {
-            $videoFile = $request->file('background_video_file');
-            $ext = strtolower($videoFile->getClientOriginalExtension());
-            $relDir = 'tv-media/hotel_' . $hotelAdmin->id;
-            $absDir = public_path($relDir);
-
-            if (\Illuminate\Support\Facades\File::exists($absDir)) {
-                \Illuminate\Support\Facades\File::deleteDirectory($absDir);
-            }
-            \Illuminate\Support\Facades\File::makeDirectory($absDir, 0755, true);
-
-            if ($ext === 'zip') {
-                $zip = new \ZipArchive();
-                if ($zip->open($videoFile->getRealPath()) === true) {
-                    $allowedExts = ['m3u8', 'ts', 'm4s', 'mp4', 'vtt'];
-                    for ($i = 0; $i < $zip->numFiles; $i++) {
-                        $entryName = str_replace('\\', '/', $zip->getNameIndex($i));
-                        if (str_contains($entryName, '..') || str_starts_with($entryName, '/')) {
-                            $zip->close();
-                            return back()->withErrors(['background_video_file' => 'Invalid file path inside ZIP archive.']);
-                        }
-                        if (str_ends_with($entryName, '/')) {
-                            continue;
-                        }
-                        $entryExt = strtolower(pathinfo($entryName, PATHINFO_EXTENSION));
-                        if (!in_array($entryExt, $allowedExts, true)) {
-                            $zip->close();
-                            return back()->withErrors(['background_video_file' => "Unsupported file type (.{$entryExt}) inside HLS ZIP. Only .m3u8, .ts, .m4s, .mp4 allowed."]);
-                        }
-                    }
-                    $zip->extractTo($absDir);
-                    $zip->close();
-                    $m3u8 = \Illuminate\Support\Facades\File::exists($absDir . '/master.m3u8')
-                        ? $relDir . '/master.m3u8'
-                        : null;
-                    if (!$m3u8) {
-                        foreach (\Illuminate\Support\Facades\File::allFiles($absDir) as $f) {
-                            if (strtolower($f->getExtension()) === 'm3u8') {
-                                $m3u8 = $relDir . '/' . ltrim(str_replace('\\', '/', $f->getRelativePathname()), '/');
-                                break;
-                            }
-                        }
-                    }
-                    if ($m3u8) {
-                        $data['background_video'] = $m3u8;
-                    }
-                }
-            } else {
-                $fileName = 'bg_' . time() . '.' . $ext;
-                $videoFile->move($absDir, $fileName);
-                $data['background_video'] = $relDir . '/' . $fileName;
-            }
-        } elseif ($request->filled('background_video_url')) {
-            $data['background_video'] = trim($request->input('background_video_url'));
-        }
-
         $hotelAdmin->update($data);
 
         return back()->with('success', 'Profile updated successfully!');
@@ -138,8 +81,6 @@ class ProfileController extends Controller
             'hotel_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:10240',
             'slider_images' => 'nullable|array|max:10',
             'slider_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
-            'background_video_url' => ['nullable', 'string', 'max:500', 'regex:/^(https?:\/\/|tv-media\/)/i'],
-            'background_video_file' => 'nullable|file|mimes:mp4,webm,zip|max:204800',
             'hotel_gallery_images' => 'nullable|array|max:20',
             'hotel_gallery_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
@@ -238,63 +179,6 @@ class ProfileController extends Controller
             $data['hotel_gallery_images'] = $existingGallery;
         }
 
-        // Handle background video upload (.mp4 / .webm / HLS .zip) or direct URL
-        if ($request->hasFile('background_video_file')) {
-            $videoFile = $request->file('background_video_file');
-            $ext = strtolower($videoFile->getClientOriginalExtension());
-            $relDir = 'tv-media/hotel_' . $hotelAdmin->id;
-            $absDir = public_path($relDir);
-
-            if (\Illuminate\Support\Facades\File::exists($absDir)) {
-                \Illuminate\Support\Facades\File::deleteDirectory($absDir);
-            }
-            \Illuminate\Support\Facades\File::makeDirectory($absDir, 0755, true);
-
-            if ($ext === 'zip') {
-                $zip = new \ZipArchive();
-                if ($zip->open($videoFile->getRealPath()) === true) {
-                    $allowedExts = ['m3u8', 'ts', 'm4s', 'mp4', 'vtt'];
-                    for ($i = 0; $i < $zip->numFiles; $i++) {
-                        $entryName = str_replace('\\', '/', $zip->getNameIndex($i));
-                        if (str_contains($entryName, '..') || str_starts_with($entryName, '/')) {
-                            $zip->close();
-                            return back()->withErrors(['background_video_file' => 'Invalid file path inside ZIP archive.']);
-                        }
-                        if (str_ends_with($entryName, '/')) {
-                            continue;
-                        }
-                        $entryExt = strtolower(pathinfo($entryName, PATHINFO_EXTENSION));
-                        if (!in_array($entryExt, $allowedExts, true)) {
-                            $zip->close();
-                            return back()->withErrors(['background_video_file' => "Unsupported file type (.{$entryExt}) inside HLS ZIP. Only .m3u8, .ts, .m4s, .mp4 allowed."]);
-                        }
-                    }
-                    $zip->extractTo($absDir);
-                    $zip->close();
-                    $m3u8 = \Illuminate\Support\Facades\File::exists($absDir . '/master.m3u8')
-                        ? $relDir . '/master.m3u8'
-                        : null;
-                    if (!$m3u8) {
-                        foreach (\Illuminate\Support\Facades\File::allFiles($absDir) as $f) {
-                            if (strtolower($f->getExtension()) === 'm3u8') {
-                                $m3u8 = $relDir . '/' . ltrim(str_replace('\\', '/', $f->getRelativePathname()), '/');
-                                break;
-                            }
-                        }
-                    }
-                    if ($m3u8) {
-                        $data['background_video'] = $m3u8;
-                    }
-                }
-            } else {
-                $fileName = 'bg_' . time() . '.' . $ext;
-                $videoFile->move($absDir, $fileName);
-                $data['background_video'] = $relDir . '/' . $fileName;
-            }
-        } elseif ($request->filled('background_video_url')) {
-            $data['background_video'] = trim($request->input('background_video_url'));
-        }
-
         $hotelAdmin->update($data);
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -343,27 +227,6 @@ class ProfileController extends Controller
         }
 
         return back()->with('error', 'Slider image not found.');
-    }
-
-    /**
-     * Delete the hotel's background video and purge local /tv-media/ files
-     */
-    public function deleteBackgroundVideo(Request $request)
-    {
-        $hotelAdmin = Auth::guard('hotel_admin')->user();
-        $absDir = public_path('tv-media/hotel_' . $hotelAdmin->id);
-
-        if (\Illuminate\Support\Facades\File::exists($absDir)) {
-            \Illuminate\Support\Facades\File::deleteDirectory($absDir);
-        }
-
-        $hotelAdmin->update(['background_video' => null]);
-
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['status' => 'success', 'message' => 'Background video removed & synced to TVs!']);
-        }
-
-        return back()->with('success', 'Background video removed successfully.');
     }
 
     /**

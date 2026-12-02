@@ -19,16 +19,7 @@
     RewriteRule ^ %1 [L,R=301]
 
     # Block PHP/script execution inside static upload and theme asset directories
-    RewriteRule ^(uploads|themes|images|tv-media)/.*\.(php[0-9]?|phtml|phar|cgi|pl|sh)$ - [F,L,NC]
-
-    # Enable CORS for HLS/video segments under /tv-media/
-    <IfModule mod_headers.c>
-        <FilesMatch "\.(m3u8|ts|m4s|mp4|webm)$">
-            Header set Access-Control-Allow-Origin "*"
-            Header set Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
-            Header set Access-Control-Allow-Headers "Range, Origin, Accept, Content-Type"
-        </FilesMatch>
-    </IfModule>
+    RewriteRule ^(uploads|themes|images)/.*\.(php[0-9]?|phtml|phar|cgi|pl|sh)$ - [F,L,NC]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
