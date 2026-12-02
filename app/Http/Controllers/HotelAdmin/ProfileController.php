@@ -45,6 +45,11 @@ class ProfileController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
+        if ($request->has('promo_channels')) {
+            $channels = array_values(array_filter(array_map('trim', $request->input('promo_channels', []))));
+            $data['promo_channels'] = array_slice($channels, 0, 5);
+        }
+
         $hotelAdmin->update($data);
 
         return back()->with('success', 'Profile updated successfully!');
@@ -81,6 +86,8 @@ class ProfileController extends Controller
             'hotel_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:10240',
             'slider_images' => 'nullable|array|max:10',
             'slider_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
+            'promo_channels' => 'nullable|array|max:5',
+            'promo_channels.*' => 'nullable|string|max:500',
             'hotel_gallery_images' => 'nullable|array|max:20',
             'hotel_gallery_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
@@ -177,6 +184,11 @@ class ProfileController extends Controller
             }
             
             $data['hotel_gallery_images'] = $existingGallery;
+        }
+
+        if ($request->has('promo_channels')) {
+            $channels = array_values(array_filter(array_map('trim', $request->input('promo_channels', []))));
+            $data['promo_channels'] = array_slice($channels, 0, 5);
         }
 
         $hotelAdmin->update($data);

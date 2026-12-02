@@ -395,6 +395,30 @@
                 </div>
             </div>
 
+            <!-- SECTION 4B: Live TV Promo Channels (Channel 1 to 5 - UDP / Local Path / HTTP) -->
+            <div class="p-5 sm:p-7 rounded-[28px] bg-[#F8F9FD] border border-slate-200/90 space-y-4 shadow-2xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                    <div class="space-y-1">
+                        <label class="text-sm font-black text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-tv text-purple-600 text-base"></i>
+                            <span>Live TV Promo Channels (Channel 1 – 5)</span>
+                        </label>
+                        <p class="text-xs text-slate-500 font-medium">Enter UDP Multicast (<code class="text-purple-700">udp://@239.0.0.1:12344</code>), Local Box Path (<code class="text-purple-700">/sdcard/HotelVideos/1.mp4</code>), or Internet/HLS URL. Plays via native ExoPlayer when Live TV is opened.</p>
+                    </div>
+                </div>
+                @php $promoChannels = $hotelAdmin->promo_channels ?? []; @endphp
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    @for($ch = 0; $ch < 5; $ch++)
+                        <div class="space-y-1">
+                            <label class="text-xs font-black text-slate-700">Channel {{ $ch + 1 }}</label>
+                            <input type="text" name="promo_channels[{{ $ch }}]" value="{{ old('promo_channels.' . $ch, $promoChannels[$ch] ?? '') }}"
+                                   placeholder="udp://@239.0.0.1:12344 or /sdcard/HotelVideos/video.mp4 or https://..."
+                                   class="w-full px-4 py-2.5 bg-white border border-slate-200/90 rounded-2xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#150A42] focus:ring-4 focus:ring-purple-500/10">
+                        </div>
+                    @endfor
+                </div>
+            </div>
+
             <!-- Submit Controls Bar -->
             <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
                 <a href="{{ route('hotel.dashboard') }}" class="px-6 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs text-center transition-all shadow-2xs">
