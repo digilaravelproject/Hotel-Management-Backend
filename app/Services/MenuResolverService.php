@@ -417,7 +417,7 @@ class MenuResolverService
         foreach ($tree as &$node) {
             if (!empty($node['icon'])) {
                 $icon = (string) $node['icon'];
-                if (!str_starts_with($icon, 'http://') && !str_starts_with($icon, 'https://')) {
+                if (str_starts_with(ltrim($icon, '/'), 'images/')) {
                     $node['icon'] = asset(ltrim($icon, '/'));
                 }
             }
@@ -425,7 +425,7 @@ class MenuResolverService
                 foreach ($node['sub_menus'] as &$sub) {
                     if (!empty($sub['icon'])) {
                         $subIcon = (string) $sub['icon'];
-                        if (!str_starts_with($subIcon, 'http://') && !str_starts_with($subIcon, 'https://')) {
+                        if (str_starts_with(ltrim($subIcon, '/'), 'images/')) {
                             $sub['icon'] = asset(ltrim($subIcon, '/'));
                         }
                     }
