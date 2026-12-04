@@ -405,6 +405,10 @@
                         </label>
                         <p class="text-xs text-slate-500 font-medium">Enter UDP Multicast (<code class="text-purple-700">udp://@239.0.0.1:12344</code>), Local Box Path (<code class="text-purple-700">/sdcard/HotelVideos/1.mp4</code>), or Internet/HLS URL. Plays via native ExoPlayer when Live TV is opened.</p>
                     </div>
+                    <button type="button" onclick="addPromoChannelRow()" class="px-4 py-2 rounded-2xl bg-[#150A42] hover:bg-purple-900 text-white text-xs font-bold transition-all flex items-center space-x-1.5 shrink-0 cursor-pointer shadow-xs">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Add Channel</span>
+                    </button>
                 </div>
                 @php
                     $rawPromo = $hotelAdmin->promo_channels ?? [];
@@ -414,6 +418,19 @@
                     $promoChannels = is_array($rawPromo) && isset($rawPromo['channels']) && is_array($rawPromo['channels'])
                         ? $rawPromo['channels']
                         : (is_array($rawPromo) ? array_values(array_filter($rawPromo, fn($v) => is_string($v))) : []);
+                    $normalizedPromo = [];
+                    foreach ($promoChannels as $idx => $item) {
+                        $url = is_array($item) ? ($item['url'] ?? '') : (is_string($item) ? $item : '');
+                        $title = is_array($item) ? ($item['title'] ?? '') : '';
+                        if ($url === '' && $title === '') continue;
+                        $normalizedPromo[] = [
+                            'channelNo' => is_array($item) ? ($item['channelNo'] ?? ($idx + 1)) : ($idx + 1),
+                            'title' => $title,
+                            'description' => is_array($item) ? ($item['description'] ?? '') : '',
+                            'url' => $url,
+                            'localFallback' => is_array($item) ? ($item['localFallback'] ?? '') : '',
+                        ];
+                    }
                 @endphp
                 <div class="mb-4 max-w-xs space-y-1">
                     <label class="text-xs font-black text-slate-700">Banner Display Seconds</label>
@@ -421,59 +438,151 @@
                            value="{{ old('promo_banner_display_seconds', $bannerDisplaySeconds) }}"
                            class="w-full px-4 py-2.5 bg-white border border-slate-200/90 rounded-2xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#150A42] focus:ring-4 focus:ring-purple-500/10">
                 </div>
-                <div class="grid grid-cols-1 gap-4">
-                    @for($ch = 0; $ch < 5; $ch++)
-                        @php
-                            $item = $promoChannels[$ch] ?? null;
-                            $chNo = is_array($item) ? ($item['channelNo'] ?? ($ch + 1)) : ($ch + 1);
-                            $chTitle = is_array($item) ? ($item['title'] ?? '') : '';
-                            $chDesc = is_array($item) ? ($item['description'] ?? '') : '';
-                            $chUrl = is_array($item) ? ($item['url'] ?? '') : (is_string($item) ? $item : '');
-                            $chFallback = is_array($item) ? ($item['localFallback'] ?? '') : '';
-                        @endphp
-                        <div class="p-4 bg-white border border-slate-200/90 rounded-2xl space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-black text-[#150A42]">Channel {{ $ch + 1 }}</span>
+
+                <div id="promoChannelsList" class="space-y-2.5">
+                    @forelse($normalizedPromo as $ch => $item)
+                        <div class="promo-channel-row bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-2xs transition-all">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center space-x-3 min-w-0">
+                                    <span class="promo-ch-badge px-2.5 py-1 rounded-xl bg-purple-50 text-[#150A42] border border-purple-100 text-xs font-black shrink-0">CH {{ $item['channelNo'] }}</span>
+                                    <div class="min-w-0">
+                                        <div class="promo-ch-title-preview text-xs font-extrabold text-slate-900 truncate">{{ $item['title'] ?: 'Untitled Channel' }}</div>
+                                        <div class="promo-ch-url-preview text-[11px] text-slate-500 font-mono truncate">{{ $item['url'] ?: 'No URL set' }}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2 shrink-0">
+                                    <button type="button" onclick="togglePromoEdit(this)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-all cursor-pointer flex items-center space-x-1">
+                                        <i class="fa-solid fa-pen text-[10px]"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                    <button type="button" onclick="deletePromoRow(this)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition-all cursor-pointer flex items-center space-x-1">
+                                        <i class="fa-solid fa-trash text-[10px]"></i>
+                                        <span>Delete</span>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                            <div class="promo-edit-fields hidden mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-5 gap-3">
                                 <div class="space-y-1">
                                     <label class="text-[11px] font-bold text-slate-600">Channel No</label>
-                                    <input type="number" min="1" name="promo_channels[{{ $ch }}][channelNo]"
-                                           value="{{ old('promo_channels.' . $ch . '.channelNo', $chNo) }}"
+                                    <input type="number" min="1" data-field="channelNo" name="promo_channels[{{ $ch }}][channelNo]"
+                                           value="{{ $item['channelNo'] }}" oninput="syncPromoPreview(this)"
                                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
                                 </div>
                                 <div class="space-y-1 md:col-span-2">
                                     <label class="text-[11px] font-bold text-slate-600">Title</label>
-                                    <input type="text" name="promo_channels[{{ $ch }}][title]"
-                                           value="{{ old('promo_channels.' . $ch . '.title', $chTitle) }}"
-                                           placeholder="e.g. Welcome Channel"
+                                    <input type="text" data-field="title" name="promo_channels[{{ $ch }}][title]"
+                                           value="{{ $item['title'] }}" oninput="syncPromoPreview(this)" placeholder="e.g. Welcome Channel"
                                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
                                 </div>
                                 <div class="space-y-1 md:col-span-2">
                                     <label class="text-[11px] font-bold text-slate-600">Description</label>
-                                    <input type="text" name="promo_channels[{{ $ch }}][description]"
-                                           value="{{ old('promo_channels.' . $ch . '.description', $chDesc) }}"
-                                           placeholder="Short channel description"
+                                    <input type="text" data-field="description" name="promo_channels[{{ $ch }}][description]"
+                                           value="{{ $item['description'] }}" placeholder="Short channel description"
                                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
                                 </div>
                                 <div class="space-y-1 md:col-span-3">
                                     <label class="text-[11px] font-bold text-slate-600">Stream / Video URL</label>
-                                    <input type="text" name="promo_channels[{{ $ch }}][url]"
-                                           value="{{ old('promo_channels.' . $ch . '.url', $chUrl) }}"
-                                           placeholder="udp://@239.0.0.1:12344 or https://..."
+                                    <input type="text" data-field="url" name="promo_channels[{{ $ch }}][url]"
+                                           value="{{ $item['url'] }}" oninput="syncPromoPreview(this)" placeholder="udp://@239.0.0.1:12344 or https://..."
                                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
                                 </div>
                                 <div class="space-y-1 md:col-span-2">
                                     <label class="text-[11px] font-bold text-slate-600">Local Fallback</label>
-                                    <input type="text" name="promo_channels[{{ $ch }}][localFallback]"
-                                           value="{{ old('promo_channels.' . $ch . '.localFallback', $chFallback) }}"
-                                           placeholder="/sdcard/HotelVideos/1.mp4"
+                                    <input type="text" data-field="localFallback" name="promo_channels[{{ $ch }}][localFallback]"
+                                           value="{{ $item['localFallback'] }}" placeholder="/sdcard/HotelVideos/1.mp4"
                                            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
                                 </div>
                             </div>
                         </div>
-                    @endfor
+                    @empty
+                        <div id="promoEmptyState" class="p-6 text-center bg-white border border-dashed border-slate-300 rounded-2xl text-xs text-slate-500 font-semibold">
+                            No promo channels added yet. Click <span class="text-[#150A42] font-bold">+ Add Channel</span> to add one.
+                        </div>
+                    @endforelse
                 </div>
+
+                <script>
+                    function reindexPromoRows() {
+                        const rows = document.querySelectorAll('#promoChannelsList .promo-channel-row');
+                        rows.forEach((row, idx) => {
+                            row.querySelectorAll('[data-field]').forEach(input => {
+                                input.name = `promo_channels[${idx}][${input.dataset.field}]`;
+                            });
+                        });
+                    }
+                    function togglePromoEdit(btn) {
+                        const row = btn.closest('.promo-channel-row');
+                        const fields = row.querySelector('.promo-edit-fields');
+                        fields.classList.toggle('hidden');
+                    }
+                    function deletePromoRow(btn) {
+                        const row = btn.closest('.promo-channel-row');
+                        row.remove();
+                        reindexPromoRows();
+                        const list = document.getElementById('promoChannelsList');
+                        if (!list.querySelector('.promo-channel-row') && !document.getElementById('promoEmptyState')) {
+                            list.innerHTML = '<div id="promoEmptyState" class="p-6 text-center bg-white border border-dashed border-slate-300 rounded-2xl text-xs text-slate-500 font-semibold">No promo channels added yet. Click <span class="text-[#150A42] font-bold">+ Add Channel</span> to add one.</div>';
+                        }
+                    }
+                    function syncPromoPreview(input) {
+                        const row = input.closest('.promo-channel-row');
+                        const field = input.dataset.field;
+                        if (field === 'channelNo') row.querySelector('.promo-ch-badge').textContent = 'CH ' + (input.value || '?');
+                        if (field === 'title') row.querySelector('.promo-ch-title-preview').textContent = input.value || 'Untitled Channel';
+                        if (field === 'url') row.querySelector('.promo-ch-url-preview').textContent = input.value || 'No URL set';
+                    }
+                    function addPromoChannelRow() {
+                        const empty = document.getElementById('promoEmptyState');
+                        if (empty) empty.remove();
+                        const list = document.getElementById('promoChannelsList');
+                        const idx = list.querySelectorAll('.promo-channel-row').length;
+                        const nextNo = idx + 1;
+                        const div = document.createElement('div');
+                        div.className = 'promo-channel-row bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-2xs transition-all';
+                        div.innerHTML = `
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center space-x-3 min-w-0">
+                                    <span class="promo-ch-badge px-2.5 py-1 rounded-xl bg-purple-50 text-[#150A42] border border-purple-100 text-xs font-black shrink-0">CH ${nextNo}</span>
+                                    <div class="min-w-0">
+                                        <div class="promo-ch-title-preview text-xs font-extrabold text-slate-900 truncate">New Channel</div>
+                                        <div class="promo-ch-url-preview text-[11px] text-slate-500 font-mono truncate">No URL set</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2 shrink-0">
+                                    <button type="button" onclick="togglePromoEdit(this)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-all cursor-pointer flex items-center space-x-1">
+                                        <i class="fa-solid fa-pen text-[10px]"></i><span>Edit</span>
+                                    </button>
+                                    <button type="button" onclick="deletePromoRow(this)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition-all cursor-pointer flex items-center space-x-1">
+                                        <i class="fa-solid fa-trash text-[10px]"></i><span>Delete</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="promo-edit-fields mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-5 gap-3">
+                                <div class="space-y-1">
+                                    <label class="text-[11px] font-bold text-slate-600">Channel No</label>
+                                    <input type="number" min="1" data-field="channelNo" name="promo_channels[${idx}][channelNo]" value="${nextNo}" oninput="syncPromoPreview(this)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="space-y-1 md:col-span-2">
+                                    <label class="text-[11px] font-bold text-slate-600">Title</label>
+                                    <input type="text" data-field="title" name="promo_channels[${idx}][title]" value="" oninput="syncPromoPreview(this)" placeholder="e.g. Welcome Channel" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="space-y-1 md:col-span-2">
+                                    <label class="text-[11px] font-bold text-slate-600">Description</label>
+                                    <input type="text" data-field="description" name="promo_channels[${idx}][description]" value="" placeholder="Short channel description" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="space-y-1 md:col-span-3">
+                                    <label class="text-[11px] font-bold text-slate-600">Stream / Video URL</label>
+                                    <input type="text" data-field="url" name="promo_channels[${idx}][url]" value="" oninput="syncPromoPreview(this)" placeholder="udp://@239.0.0.1:12344 or https://..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="space-y-1 md:col-span-2">
+                                    <label class="text-[11px] font-bold text-slate-600">Local Fallback</label>
+                                    <input type="text" data-field="localFallback" name="promo_channels[${idx}][localFallback]" value="" placeholder="/sdcard/HotelVideos/1.mp4" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                            </div>
+                        `;
+                        list.appendChild(div);
+                    }
+                </script>
             </div>
 
             <!-- Submit Controls Bar -->
