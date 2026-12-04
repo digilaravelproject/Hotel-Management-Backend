@@ -448,10 +448,52 @@ HTML;
             $updatedHotelsCount = 0;
 
             if ($applyToAll) {
-                // Overwrite all existing hotels' custom menus with this master default template
-                $updatedHotelsCount = \App\Models\HotelAdmin::query()->update([
-                    'global_menu_settings' => $sanitizedTree,
-                ]);
+                // Apply master default template to all hotels while preserving each hotel's custom menu overrides
+                $hotels = \App\Models\HotelAdmin::all();
+                foreach ($hotels as $hotel) {
+                    $existing = is_array($hotel->global_menu_settings) ? $hotel->global_menu_settings : [];
+                    if (empty($existing)) {
+                        $hotel->update(['global_menu_settings' => $sanitizedTree]);
+                        $updatedHotelsCount++;
+                        continue;
+                    }
+
+                    $existingById = [];
+                    foreach ($existing as $exItem) {
+                        if (!empty($exItem['id'])) {
+                            $existingById[$exItem['id']] = $exItem;
+                        }
+                        if (!empty($exItem['sub_menus']) && is_array($exItem['sub_menus'])) {
+                            foreach ($exItem['sub_menus'] as $exSub) {
+                                if (!empty($exSub['id'])) {
+                                    $existingById[$exSub['id']] = $exSub;
+                                }
+                            }
+                        }
+                    }
+
+                    $mergedTree = array_map(function ($node) use ($existingById) {
+                        $ex = $existingById[$node['id']] ?? null;
+                        if ($ex && (!empty($ex['is_custom']) || !empty($ex['custom_name']) || !empty($ex['custom_icon']) || (isset($ex['icon']) && str_starts_with((string) $ex['icon'], 'images/menu_icons/')))) {
+                            $node['name'] = $ex['name'] ?? $node['name'];
+                            $node['icon'] = $ex['icon'] ?? $node['icon'];
+                        }
+                        if (!empty($node['sub_menus']) && is_array($node['sub_menus'])) {
+                            $node['sub_menus'] = array_map(function ($sub) use ($existingById) {
+                                $exSub = $existingById[$sub['id']] ?? null;
+                                if ($exSub && (!empty($exSub['is_custom']) || !empty($exSub['custom_name']) || !empty($exSub['custom_icon']) || (isset($exSub['icon']) && str_starts_with((string) $exSub['icon'], 'images/menu_icons/')))) {
+                                    $sub['name'] = $exSub['name'] ?? $sub['name'];
+                                    $sub['icon'] = $exSub['icon'] ?? $sub['icon'];
+                                }
+                                return $sub;
+                            }, $node['sub_menus']);
+                        }
+                        return $node;
+                    }, $sanitizedTree);
+
+                    $hotel->update(['global_menu_settings' => $mergedTree]);
+                    $updatedHotelsCount++;
+                }
             }
 
             // Invalidate TV caches across all hotels in real-time

@@ -459,8 +459,24 @@
                     <div class="tv-mockup-frame rounded-xl overflow-hidden relative flex flex-col justify-between text-white select-none">
                         
                         <!-- VIEW 1: LIVE EXTRACTED THEME IFRAME (If available) -->
+                        @php
+                            $previewMenus = array_map(function ($node) {
+                                if (!empty($node['icon']) && str_starts_with((string) $node['icon'], 'images/')) {
+                                    $node['icon'] = asset($node['icon']);
+                                }
+                                if (!empty($node['sub_menus']) && is_array($node['sub_menus'])) {
+                                    $node['sub_menus'] = array_map(function ($sub) {
+                                        if (!empty($sub['icon']) && str_starts_with((string) $sub['icon'], 'images/')) {
+                                            $sub['icon'] = asset($sub['icon']);
+                                        }
+                                        return $sub;
+                                    }, $node['sub_menus']);
+                                }
+                                return $node;
+                            }, $currentTree);
+                        @endphp
                         <script>
-                            window.tvLoginData = {!! json_encode(['hotel' => ['name' => 'Global Master Preview', 'location' => 'Goa'], 'menus' => $currentTree]) !!};
+                            window.tvLoginData = {!! json_encode(['hotel' => ['name' => 'Global Master Preview', 'location' => 'Goa'], 'menus' => $previewMenus]) !!};
                         </script>
                         <div id="tvThemeIframeContainer" class="w-full h-full absolute inset-0 {{ $themePreviewUrl ? '' : 'hidden' }} bg-slate-950">
                             @if($themePreviewUrl)
