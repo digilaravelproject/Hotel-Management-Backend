@@ -461,13 +461,19 @@
                         <!-- VIEW 1: LIVE EXTRACTED THEME IFRAME (If available) -->
                         @php
                             $previewMenus = array_map(function ($node) {
-                                if (!empty($node['icon']) && str_starts_with((string) $node['icon'], 'images/')) {
-                                    $node['icon'] = asset($node['icon']);
+                                if (!empty($node['icon'])) {
+                                    $ic = ltrim((string) $node['icon'], '/');
+                                    if (!str_starts_with($ic, 'http://') && !str_starts_with($ic, 'https://') && !str_starts_with($ic, 'assets/')) {
+                                        $node['icon'] = asset($ic);
+                                    }
                                 }
                                 if (!empty($node['sub_menus']) && is_array($node['sub_menus'])) {
                                     $node['sub_menus'] = array_map(function ($sub) {
-                                        if (!empty($sub['icon']) && str_starts_with((string) $sub['icon'], 'images/')) {
-                                            $sub['icon'] = asset($sub['icon']);
+                                        if (!empty($sub['icon'])) {
+                                            $sic = ltrim((string) $sub['icon'], '/');
+                                            if (!str_starts_with($sic, 'http://') && !str_starts_with($sic, 'https://') && !str_starts_with($sic, 'assets/')) {
+                                                $sub['icon'] = asset($sic);
+                                            }
                                         }
                                         return $sub;
                                     }, $node['sub_menus']);

@@ -416,17 +416,17 @@ class MenuResolverService
     {
         foreach ($tree as &$node) {
             if (!empty($node['icon'])) {
-                $icon = (string) $node['icon'];
-                if (str_starts_with(ltrim($icon, '/'), 'images/')) {
-                    $node['icon'] = asset(ltrim($icon, '/'));
+                $icon = ltrim((string) $node['icon'], '/');
+                if (!str_starts_with($icon, 'http://') && !str_starts_with($icon, 'https://') && !str_starts_with($icon, 'assets/')) {
+                    $node['icon'] = asset($icon);
                 }
             }
             if (!empty($node['sub_menus']) && is_array($node['sub_menus'])) {
                 foreach ($node['sub_menus'] as &$sub) {
                     if (!empty($sub['icon'])) {
-                        $subIcon = (string) $sub['icon'];
-                        if (str_starts_with(ltrim($subIcon, '/'), 'images/')) {
-                            $sub['icon'] = asset(ltrim($subIcon, '/'));
+                        $subIcon = ltrim((string) $sub['icon'], '/');
+                        if (!str_starts_with($subIcon, 'http://') && !str_starts_with($subIcon, 'https://') && !str_starts_with($subIcon, 'assets/')) {
+                            $sub['icon'] = asset($subIcon);
                         }
                     }
                 }
