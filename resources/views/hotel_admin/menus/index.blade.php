@@ -225,7 +225,12 @@
                                         <i class="fa-solid fa-grip-vertical text-sm"></i>
                                     </span>
                                     <label class="relative w-10 h-10 rounded-2xl bg-purple-50 text-[#150A42] border border-purple-100 flex items-center justify-center shrink-0 shadow-2xs cursor-pointer group overflow-hidden" title="Upload custom icon (PNG/WebP/SVG, max 200x200, 350KB)">
-                                        <img src="{{ asset($node['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png')) }}" alt="{{ $nodeTitle }}" class="w-6 h-6 object-contain menu-icon-preview">
+                                        @php
+                                            $rawIcon = $node['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png');
+                                            $themeBaseUrl = $themePreviewUrl ? rtrim(dirname($themePreviewUrl), '/') : '';
+                                            $resolvedIcon = str_starts_with($rawIcon, 'http') ? $rawIcon : (str_starts_with($rawIcon, 'assets/') && $themeBaseUrl ? $themeBaseUrl . '/' . $rawIcon : asset($rawIcon));
+                                        @endphp
+                                        <img src="{{ $resolvedIcon }}" alt="{{ $nodeTitle }}" onerror="this.style.display='none'" class="w-6 h-6 object-contain menu-icon-preview">
                                         <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera"></i></span>
                                         <input type="file" accept=".png,.webp,.svg" class="hidden" onchange="uploadMenuIcon(this)">
                                     </label>
@@ -273,7 +278,12 @@
                                                 <i class="fa-solid fa-grip-vertical text-xs"></i>
                                             </span>
                                             <label class="relative w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 cursor-pointer group overflow-hidden" title="Upload custom icon (PNG/WebP/SVG, max 200x200, 350KB)">
-                                                <img src="{{ asset($sub['icon'] ?? ($itemCatalog[$subId]['icon'] ?? 'assets/images/icons/hotelinfo.png')) }}" alt="{{ $subTitle }}" class="w-5 h-5 object-contain menu-icon-preview">
+                                                @php
+                                                    $rawSubIcon = $sub['icon'] ?? ($itemCatalog[$subId]['icon'] ?? 'assets/images/icons/hotelinfo.png');
+                                                    $themeBaseUrl = $themePreviewUrl ? rtrim(dirname($themePreviewUrl), '/') : '';
+                                                    $resolvedSubIcon = str_starts_with($rawSubIcon, 'http') ? $rawSubIcon : (str_starts_with($rawSubIcon, 'assets/') && $themeBaseUrl ? $themeBaseUrl . '/' . $rawSubIcon : asset($rawSubIcon));
+                                                @endphp
+                                                <img src="{{ $resolvedSubIcon }}" alt="{{ $subTitle }}" onerror="this.style.display='none'" class="w-5 h-5 object-contain menu-icon-preview">
                                                 <span class="absolute inset-0 bg-black/50 text-white text-[8px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera"></i></span>
                                                 <input type="file" accept=".png,.webp,.svg" class="hidden" onchange="uploadMenuIcon(this)">
                                             </label>
