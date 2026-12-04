@@ -85,7 +85,7 @@ class TvLoginResource extends JsonResource
         $activeOttList = $ottResolver->getActiveOttForDevice($device, $hotel);
 
         $menuResolver = app(\App\Services\MenuResolverService::class);
-        $menusList = $menuResolver->getResolvedMenusForDevice($device, $hotel);
+        $menusList = $menuResolver->formatTreeIcons($menuResolver->getResolvedMenusForDevice($device, $hotel));
 
         // Fetch active hotel amenities ordered by sr_no asc
         $amenities = \App\Models\Amenity::query()
