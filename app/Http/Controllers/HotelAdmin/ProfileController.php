@@ -45,9 +45,8 @@ class ProfileController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
-        if ($request->has('promo_channels')) {
-            $channels = array_values(array_filter(array_map('trim', $request->input('promo_channels', []))));
-            $data['promo_channels'] = array_slice($channels, 0, 5);
+        if ($request->has('promo_channels') || $request->has('promo_banner_display_seconds')) {
+            $data['promo_channels'] = $this->normalizePromoChannels($request);
         }
 
         $hotelAdmin->update($data);
@@ -86,8 +85,14 @@ class ProfileController extends Controller
             'hotel_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:10240',
             'slider_images' => 'nullable|array|max:10',
             'slider_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
+            'promo_banner_display_seconds' => 'nullable|integer|min:1|max:60',
             'promo_channels' => 'nullable|array|max:5',
-            'promo_channels.*' => 'nullable|string|max:500',
+            'promo_channels.*' => 'nullable',
+            'promo_channels.*.channelNo' => 'nullable|integer|min:1',
+            'promo_channels.*.title' => 'nullable|string|max:120',
+            'promo_channels.*.description' => 'nullable|string|max:255',
+            'promo_channels.*.url' => 'nullable|string|max:500',
+            'promo_channels.*.localFallback' => 'nullable|string|max:500',
             'hotel_gallery_images' => 'nullable|array|max:20',
             'hotel_gallery_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
@@ -186,9 +191,8 @@ class ProfileController extends Controller
             $data['hotel_gallery_images'] = $existingGallery;
         }
 
-        if ($request->has('promo_channels')) {
-            $channels = array_values(array_filter(array_map('trim', $request->input('promo_channels', []))));
-            $data['promo_channels'] = array_slice($channels, 0, 5);
+        if ($request->has('promo_channels') || $request->has('promo_banner_display_seconds')) {
+            $data['promo_channels'] = $this->normalizePromoChannels($request);
         }
 
         $hotelAdmin->update($data);
@@ -490,5 +494,55 @@ class ProfileController extends Controller
         }
 
         return back()->with('error', 'Hotel media item not found.');
+    }
+
+    /**
+     * Normalize promo_channels input into structured { bannerDisplaySeconds, channels } array.
+     */
+    private function normalizePromoChannels(Request $request): array
+    {
+        $bannerDisplaySeconds = max(1, (int) ($request->input('promo_banner_display_seconds', 5) ?: 5));
+        $rawChannels = $request->input('promo_channels', []);
+        $channels = [];
+
+        if (is_array($rawChannels)) {
+            foreach (array_values($rawChannels) as $idx => $item) {
+                if (is_string($item)) {
+                    $url = trim($item);
+                    if ($url === '') {
+                        continue;
+                    }
+                    $channels[] = [
+                        'channelNo' => $idx + 1,
+                        'title' => 'Channel ' . ($idx + 1),
+                        'description' => '',
+                        'url' => $url,
+                        'localFallback' => '',
+                    ];
+                } elseif (is_array($item)) {
+                    $url = trim((string) ($item['url'] ?? ''));
+                    $title = trim((string) ($item['title'] ?? ''));
+                    $fallback = trim((string) ($item['localFallback'] ?? ''));
+                    if ($url === '' && $title === '' && $fallback === '') {
+                        continue;
+                    }
+                    $channels[] = [
+                        'channelNo' => (int) ($item['channelNo'] ?? ($idx + 1)),
+                        'title' => $title,
+                        'description' => trim((string) ($item['description'] ?? '')),
+                        'url' => $url,
+                        'localFallback' => $fallback,
+                    ];
+                }
+                if (count($channels) >= 5) {
+                    break;
+                }
+            }
+        }
+
+        return [
+            'bannerDisplaySeconds' => $bannerDisplaySeconds,
+            'channels' => $channels,
+        ];
     }
 }

@@ -167,14 +167,15 @@ class MenuResolverService
                 $rawTree = self::getDefaultMenus();
             }
 
-            return $this->applyPlanPermissions($rawTree, $plan);
+            $resolved = $this->applyPlanPermissions($rawTree, $plan);
+            return $this->formatTreeIcons($resolved);
         } catch (\Throwable $e) {
             Log::error('MenuResolverService@getResolvedMenusForDevice Error: ' . $e->getMessage(), [
                 'device_id' => $device->id ?? null,
                 'hotel_id' => $hotel->id ?? null,
             ]);
 
-            return self::getDefaultMenus();
+            return $this->formatTreeIcons(self::getDefaultMenus());
         }
     }
 
@@ -295,18 +296,13 @@ class MenuResolverService
                 'is_container' => !empty($item['sub_menus']),
             ];
 
-            // Normalize legacy names to the updated names
-            $itemName = !empty($item['name']) ? (string) $item['name'] : $meta['name'];
-            if ($id === 'hotel_menu') {
-                $itemName = 'Hotel Information';
-            } elseif ($id === 'input') {
-                $itemName = 'TV Input';
-            }
+            // Preserve custom name if provided, otherwise fall back to catalog default
+            $itemName = !empty($item['name']) ? trim((string) $item['name']) : $meta['name'];
 
             $node = [
                 'id' => $id,
                 'name' => $itemName,
-                'icon' => !empty($item['icon']) ? (string) $item['icon'] : $meta['icon'],
+                'icon' => !empty($item['icon']) ? $this->normalizeIconPath((string) $item['icon']) : $meta['icon'],
                 'status' => (isset($item['status']) && $item['status'] === 'hide') ? 'hide' : 'show',
             ];
 
@@ -323,19 +319,12 @@ class MenuResolverService
                         'is_container' => false,
                     ];
 
-                    $subName = !empty($subItem['name']) ? (string) $subItem['name'] : $subMeta['name'];
-                    if ($subId === 'hotel_info') {
-                        $subName = 'Bar & Restaurant';
-                    } elseif ($subId === 'room_info') {
-                        $subName = 'About Us';
-                    } elseif ($subId === 'amenities') {
-                        $subName = 'Amenities';
-                    }
+                    $subName = !empty($subItem['name']) ? trim((string) $subItem['name']) : $subMeta['name'];
 
                     $subMenus[] = [
                         'id' => $subId,
                         'name' => $subName,
-                        'icon' => !empty($subItem['icon']) ? (string) $subItem['icon'] : $subMeta['icon'],
+                        'icon' => !empty($subItem['icon']) ? $this->normalizeIconPath((string) $subItem['icon']) : $subMeta['icon'],
                         'status' => (isset($subItem['status']) && $subItem['status'] === 'hide') ? 'hide' : 'show',
                     ];
                 }
@@ -405,5 +394,47 @@ class MenuResolverService
         }
 
         return $defaultTree;
+    }
+
+    /**
+     * Normalize an icon path for storage (strip app URL prefix if present).
+     */
+    private function normalizeIconPath(string $icon): string
+    {
+        $icon = trim($icon);
+        $baseUrl = rtrim(url('/'), '/') . '/';
+        if (str_starts_with($icon, $baseUrl)) {
+            return ltrim(substr($icon, strlen($baseUrl)), '/');
+        }
+        return $icon;
+    }
+
+    /**
+     * Format all icon paths in a resolved menu tree to full asset() URLs for TV JSON output.
+     */
+    public function formatTreeIcons(array $tree): array
+    {
+        foreach ($tree as &$node) {
+            if (!empty($node['icon'])) {
+                $icon = (string) $node['icon'];
+                if (!str_starts_with($icon, 'http://') && !str_starts_with($icon, 'https://')) {
+                    $node['icon'] = asset(ltrim($icon, '/'));
+                }
+            }
+            if (!empty($node['sub_menus']) && is_array($node['sub_menus'])) {
+                foreach ($node['sub_menus'] as &$sub) {
+                    if (!empty($sub['icon'])) {
+                        $subIcon = (string) $sub['icon'];
+                        if (!str_starts_with($subIcon, 'http://') && !str_starts_with($subIcon, 'https://')) {
+                            $sub['icon'] = asset(ltrim($subIcon, '/'));
+                        }
+                    }
+                }
+                unset($sub);
+            }
+        }
+        unset($node);
+
+        return $tree;
     }
 }

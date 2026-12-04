@@ -533,4 +533,37 @@ HTML;
             return back()->with('error', 'Failed to reset master default menu.');
         }
     }
+
+    /**
+     * Upload and optimize a custom menu icon (max 200x200 px, max 350KB, .png/.webp/.svg).
+     */
+    public function uploadIcon(Request $request)
+    {
+        $request->validate([
+            'icon' => 'required|file|mimes:png,webp,svg|max:350',
+        ]);
+
+        try {
+            $path = \App\Helpers\ImageHelper::compressAndConvertToWebp(
+                $request->file('icon'),
+                'uploads/menu_icons',
+                350,
+                'menu_icon',
+                200
+            );
+
+            return response()->json([
+                'status' => 'success',
+                'path' => $path,
+                'url' => asset($path),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('SuperAdmin\MenuController@uploadIcon Error: ' . $e->getMessage());
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to upload icon: ' . $e->getMessage(),
+            ], 422);
+        }
+    }
 }

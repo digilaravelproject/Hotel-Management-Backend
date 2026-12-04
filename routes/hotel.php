@@ -105,6 +105,7 @@ Route::middleware(['hotel_admin', '2fa'])->group(function () {
     Route::get('/hotel/menus', [\App\Http\Controllers\HotelAdmin\MenuController::class, 'index'])->name('hotel.menus.index');
     Route::post('/hotel/menus', [\App\Http\Controllers\HotelAdmin\MenuController::class, 'update']);
     Route::post('/hotel/menus/reset', [\App\Http\Controllers\HotelAdmin\MenuController::class, 'reset'])->name('hotel.menus.reset');
+    Route::post('/hotel/menus/upload-icon', [\App\Http\Controllers\HotelAdmin\MenuController::class, 'uploadIcon'])->name('hotel.menus.upload-icon');
 
     // Guest Management CRUD
     Route::post('/hotel/guests/{id}/checkout', [HotelGuestController::class, 'checkout'])->name('hotel.guests.checkout');

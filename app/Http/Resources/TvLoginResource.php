@@ -232,7 +232,7 @@ class TvLoginResource extends JsonResource
                         'logo_image' => $hotel->hotel_logo ? asset($hotel->hotel_logo) : null,
                         'cover_image' => $hotel->hotel_image ? asset($hotel->hotel_image) : null,
                         'slider_images' => $sliders,
-                        'promo_channels' => is_array($hotel->promo_channels) ? array_values(array_filter($hotel->promo_channels)) : [],
+                        'promo_channels' => $this->formatPromoChannels($hotel),
                     ],
                     'active_plan' => [
                         'plan_name' => $plan ? $plan->name : 'N/A',
@@ -262,6 +262,57 @@ class TvLoginResource extends JsonResource
                     ] : null,
                 ],
             ],
+        ];
+    }
+
+    /**
+     * Format promo_channels into structured { property, location, bannerDisplaySeconds, channels } payload.
+     */
+    private function formatPromoChannels($hotel): array
+    {
+        $raw = is_array($hotel->promo_channels) ? $hotel->promo_channels : [];
+        $bannerDisplaySeconds = isset($raw['bannerDisplaySeconds']) ? max(1, (int) $raw['bannerDisplaySeconds']) : 5;
+        $rawChannels = isset($raw['channels']) && is_array($raw['channels']) ? $raw['channels'] : $raw;
+
+        $channels = [];
+        foreach (array_values($rawChannels) as $idx => $item) {
+            if (is_string($item)) {
+                $url = trim($item);
+                if ($url === '') {
+                    continue;
+                }
+                $channels[] = [
+                    'channelNo' => $idx + 1,
+                    'title' => 'Channel ' . ($idx + 1),
+                    'description' => '',
+                    'url' => $url,
+                    'localFallback' => '',
+                ];
+            } elseif (is_array($item)) {
+                $url = trim((string) ($item['url'] ?? ''));
+                $title = trim((string) ($item['title'] ?? ''));
+                $fallback = trim((string) ($item['localFallback'] ?? ''));
+                if ($url === '' && $title === '' && $fallback === '') {
+                    continue;
+                }
+                $channels[] = [
+                    'channelNo' => (int) ($item['channelNo'] ?? ($idx + 1)),
+                    'title' => $title,
+                    'description' => trim((string) ($item['description'] ?? '')),
+                    'url' => $url,
+                    'localFallback' => $fallback,
+                ];
+            }
+            if (count($channels) >= 5) {
+                break;
+            }
+        }
+
+        return [
+            'property' => (string) ($hotel->hotel_name ?? $hotel->name ?? ''),
+            'location' => trim(($hotel->city ?? '') . (!empty($hotel->country) ? ', ' . $hotel->country : ''), ', '),
+            'bannerDisplaySeconds' => $bannerDisplaySeconds,
+            'channels' => $channels,
         ];
     }
 }

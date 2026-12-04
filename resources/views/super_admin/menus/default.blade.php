@@ -251,6 +251,8 @@
                              data-id="{{ $nodeId }}" 
                              data-is-group="1"
                              data-name="{{ strtolower($item['name']) }}"
+                             data-custom-name="{{ $item['name'] }}"
+                             data-icon="{{ $item['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png') }}"
                              data-status="{{ $isShown ? 'visible' : 'hidden' }}">
                             
                             <!-- Group Header Row -->
@@ -259,12 +261,14 @@
                                     <span class="drag-handle cursor-grab active:cursor-grabbing text-slate-300 hover:text-[#150A42] p-1.5 rounded-lg hover:bg-purple-50 transition-colors shrink-0" title="Drag to reorder group">
                                         <i class="fa-solid fa-grip-vertical text-sm"></i>
                                     </span>
-                                    <div class="w-10 h-10 rounded-2xl bg-purple-50 text-[#150A42] border border-purple-100 flex items-center justify-center shrink-0 shadow-2xs">
-                                        <i class="fa-solid fa-folder-open text-base"></i>
-                                    </div>
+                                    <label class="relative w-10 h-10 rounded-2xl bg-purple-50 text-[#150A42] border border-purple-100 flex items-center justify-center shrink-0 shadow-2xs cursor-pointer group overflow-hidden" title="Upload custom icon (PNG/WebP/SVG, max 200x200, 350KB)">
+                                        <img src="{{ asset($item['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png')) }}" alt="{{ $item['name'] }}" class="w-6 h-6 object-contain menu-icon-preview">
+                                        <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera"></i></span>
+                                        <input type="file" accept=".png,.webp,.svg" class="hidden" onchange="uploadMenuIcon(this)">
+                                    </label>
                                     <div class="min-w-0">
                                         <div class="flex items-center space-x-2">
-                                            <h4 class="text-sm font-extrabold text-slate-900 truncate node-title">{{ $item['name'] }}</h4>
+                                            <input type="text" value="{{ $item['name'] }}" oninput="onMenuNameChange(this)" class="text-sm font-extrabold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#150A42] focus:outline-none px-1 py-0.5 w-40 sm:w-52 node-title-input" placeholder="Menu Name">
                                             <span class="px-2 py-0.5 rounded-full bg-purple-50 border border-purple-100 text-[#150A42] text-[10px] font-extrabold uppercase font-mono tracking-wider shrink-0">Parent Group</span>
                                         </div>
                                         <div class="flex items-center space-x-2 mt-0.5 text-[11px] text-slate-400 font-mono">
@@ -298,17 +302,21 @@
                                          data-id="{{ $subId }}" 
                                          data-is-group="0"
                                          data-name="{{ strtolower($subItem['name']) }}"
+                                         data-custom-name="{{ $subItem['name'] }}"
+                                         data-icon="{{ $subItem['icon'] ?? ($itemCatalog[$subId]['icon'] ?? 'assets/images/icons/hotelinfo.png') }}"
                                          data-status="{{ $isSubShown ? 'visible' : 'hidden' }}">
                                         
                                         <div class="flex items-center space-x-2.5 min-w-0">
                                             <span class="drag-handle cursor-grab active:cursor-grabbing text-slate-300 hover:text-[#150A42] p-1 rounded hover:bg-slate-100 transition-colors shrink-0" title="Drag to reorder or move out">
                                                 <i class="fa-solid fa-grip-vertical text-xs"></i>
                                             </span>
-                                            <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                                                <i class="fa-solid fa-cube text-xs"></i>
-                                            </div>
+                                            <label class="relative w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 cursor-pointer group overflow-hidden" title="Upload custom icon (PNG/WebP/SVG, max 200x200, 350KB)">
+                                                <img src="{{ asset($subItem['icon'] ?? ($itemCatalog[$subId]['icon'] ?? 'assets/images/icons/hotelinfo.png')) }}" alt="{{ $subItem['name'] }}" class="w-5 h-5 object-contain menu-icon-preview">
+                                                <span class="absolute inset-0 bg-black/50 text-white text-[8px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera"></i></span>
+                                                <input type="file" accept=".png,.webp,.svg" class="hidden" onchange="uploadMenuIcon(this)">
+                                            </label>
                                             <div class="min-w-0">
-                                                <h5 class="text-xs font-bold text-slate-800 truncate node-title">{{ $subItem['name'] }}</h5>
+                                                <input type="text" value="{{ $subItem['name'] }}" oninput="onMenuNameChange(this)" class="text-xs font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#150A42] focus:outline-none px-1 py-0.5 w-32 sm:w-44 node-title-input" placeholder="Menu Name">
                                                 <span class="text-[10px] font-mono text-slate-400 block truncate">ID: {{ $subId }}</span>
                                             </div>
                                         </div>
@@ -340,17 +348,21 @@
                              data-id="{{ $nodeId }}" 
                              data-is-group="0"
                              data-name="{{ strtolower($item['name']) }}"
+                             data-custom-name="{{ $item['name'] }}"
+                             data-icon="{{ $item['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png') }}"
                              data-status="{{ $isShown ? 'visible' : 'hidden' }}">
                             
                             <div class="flex items-center space-x-3 min-w-0">
                                 <span class="drag-handle cursor-grab active:cursor-grabbing text-slate-300 hover:text-[#150A42] p-1.5 rounded-lg hover:bg-slate-100 transition-colors shrink-0" title="Drag to reorder">
                                     <i class="fa-solid fa-grip-vertical text-sm"></i>
                                 </span>
-                                <div class="w-10 h-10 rounded-2xl bg-slate-100 text-[#150A42] border border-slate-200/80 flex items-center justify-center shrink-0 shadow-2xs">
-                                    <i class="fa-solid fa-bars text-sm"></i>
-                                </div>
+                                <label class="relative w-10 h-10 rounded-2xl bg-slate-100 text-[#150A42] border border-slate-200/80 flex items-center justify-center shrink-0 shadow-2xs cursor-pointer group overflow-hidden" title="Upload custom icon (PNG/WebP/SVG, max 200x200, 350KB)">
+                                    <img src="{{ asset($item['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png')) }}" alt="{{ $item['name'] }}" class="w-6 h-6 object-contain menu-icon-preview">
+                                    <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera"></i></span>
+                                    <input type="file" accept=".png,.webp,.svg" class="hidden" onchange="uploadMenuIcon(this)">
+                                </label>
                                 <div class="min-w-0">
-                                    <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate node-title">{{ $item['name'] }}</h4>
+                                    <input type="text" value="{{ $item['name'] }}" oninput="onMenuNameChange(this)" class="text-xs sm:text-sm font-extrabold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#150A42] focus:outline-none px-1 py-0.5 w-36 sm:w-48 node-title-input" placeholder="Menu Name">
                                     <span class="text-[11px] font-mono text-slate-400 block truncate">ID: {{ $nodeId }}</span>
                                 </div>
                             </div>
@@ -1011,8 +1023,8 @@
             const isGroup = node.classList.contains('group-card');
             const itemObj = {
                 id: id,
-                name: meta.name || id,
-                icon: meta.icon || 'assets/images/icons/hotelinfo.png',
+                name: (node.dataset.customName || meta.name || id).trim(),
+                icon: node.dataset.icon || meta.icon || 'assets/images/icons/hotelinfo.png',
                 status: isShown ? 'show' : 'hide'
             };
 
@@ -1027,8 +1039,8 @@
                         const subCheck = subNode.querySelector('.node-status-checkbox');
                         subMenus.push({
                             id: subId,
-                            name: subMeta.name || subId,
-                            icon: subMeta.icon || 'assets/images/icons/hotelinfo.png',
+                            name: (subNode.dataset.customName || subMeta.name || subId).trim(),
+                            icon: subNode.dataset.icon || subMeta.icon || 'assets/images/icons/hotelinfo.png',
                             status: (subCheck && subCheck.checked) ? 'show' : 'hide'
                         });
                     }
@@ -1056,6 +1068,48 @@
             }
         });
         filterMenus();
+    }
+
+    function onMenuNameChange(input) {
+        const node = input.closest('.menu-node');
+        if (!node) return;
+        const val = input.value.trim();
+        node.dataset.customName = val;
+        node.dataset.name = val.toLowerCase();
+    }
+
+    function uploadMenuIcon(fileInput) {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        if (file.size > 350 * 1024) {
+            alert('Icon file must be 350KB or smaller.');
+            fileInput.value = '';
+            return;
+        }
+        const node = fileInput.closest('.menu-node');
+        const preview = node ? node.querySelector('.menu-icon-preview') : null;
+        const formData = new FormData();
+        formData.append('icon', file);
+
+        fetch('{{ route("super-admin.menus.upload-icon") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.status === 'success' && res.path) {
+                if (node) node.dataset.icon = res.path;
+                if (preview && res.url) preview.src = res.url;
+            } else {
+                alert(res.message || 'Failed to upload icon.');
+            }
+        })
+        .catch(() => alert('Network error uploading icon.'))
+        .finally(() => { fileInput.value = ''; });
     }
 
     function filterMenus() {

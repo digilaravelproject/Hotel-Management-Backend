@@ -406,14 +406,71 @@
                         <p class="text-xs text-slate-500 font-medium">Enter UDP Multicast (<code class="text-purple-700">udp://@239.0.0.1:12344</code>), Local Box Path (<code class="text-purple-700">/sdcard/HotelVideos/1.mp4</code>), or Internet/HLS URL. Plays via native ExoPlayer when Live TV is opened.</p>
                     </div>
                 </div>
-                @php $promoChannels = $hotelAdmin->promo_channels ?? []; @endphp
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                @php
+                    $rawPromo = $hotelAdmin->promo_channels ?? [];
+                    $bannerDisplaySeconds = is_array($rawPromo) && isset($rawPromo['bannerDisplaySeconds'])
+                        ? (int) $rawPromo['bannerDisplaySeconds']
+                        : 5;
+                    $promoChannels = is_array($rawPromo) && isset($rawPromo['channels']) && is_array($rawPromo['channels'])
+                        ? $rawPromo['channels']
+                        : (is_array($rawPromo) ? array_values(array_filter($rawPromo, fn($v) => is_string($v))) : []);
+                @endphp
+                <div class="mb-4 max-w-xs space-y-1">
+                    <label class="text-xs font-black text-slate-700">Banner Display Seconds</label>
+                    <input type="number" min="1" max="60" name="promo_banner_display_seconds"
+                           value="{{ old('promo_banner_display_seconds', $bannerDisplaySeconds) }}"
+                           class="w-full px-4 py-2.5 bg-white border border-slate-200/90 rounded-2xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#150A42] focus:ring-4 focus:ring-purple-500/10">
+                </div>
+                <div class="grid grid-cols-1 gap-4">
                     @for($ch = 0; $ch < 5; $ch++)
-                        <div class="space-y-1">
-                            <label class="text-xs font-black text-slate-700">Channel {{ $ch + 1 }}</label>
-                            <input type="text" name="promo_channels[{{ $ch }}]" value="{{ old('promo_channels.' . $ch, $promoChannels[$ch] ?? '') }}"
-                                   placeholder="udp://@239.0.0.1:12344 or /sdcard/HotelVideos/video.mp4 or https://..."
-                                   class="w-full px-4 py-2.5 bg-white border border-slate-200/90 rounded-2xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#150A42] focus:ring-4 focus:ring-purple-500/10">
+                        @php
+                            $item = $promoChannels[$ch] ?? null;
+                            $chNo = is_array($item) ? ($item['channelNo'] ?? ($ch + 1)) : ($ch + 1);
+                            $chTitle = is_array($item) ? ($item['title'] ?? '') : '';
+                            $chDesc = is_array($item) ? ($item['description'] ?? '') : '';
+                            $chUrl = is_array($item) ? ($item['url'] ?? '') : (is_string($item) ? $item : '');
+                            $chFallback = is_array($item) ? ($item['localFallback'] ?? '') : '';
+                        @endphp
+                        <div class="p-4 bg-white border border-slate-200/90 rounded-2xl space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-[#150A42]">Channel {{ $ch + 1 }}</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                                <div class="space-y-1">
+                                    <label class="text-[11px] font-bold text-slate-600">Channel No</label>
+                                    <input type="number" min="1" name="promo_channels[{{ $ch }}][channelNo]"
+                                           value="{{ old('promo_channels.' . $ch . '.channelNo', $chNo) }}"
+                                           class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="space-y-1 md:col-span-2">
+                                    <label class="text-[11px] font-bold text-slate-600">Title</label>
+                                    <input type="text" name="promo_channels[{{ $ch }}][title]"
+                                           value="{{ old('promo_channels.' . $ch . '.title', $chTitle) }}"
+                                           placeholder="e.g. Welcome Channel"
+                                           class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="space-y-1 md:col-span-2">
+                                    <label class="text-[11px] font-bold text-slate-600">Description</label>
+                                    <input type="text" name="promo_channels[{{ $ch }}][description]"
+                                           value="{{ old('promo_channels.' . $ch . '.description', $chDesc) }}"
+                                           placeholder="Short channel description"
+                                           class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="space-y-1 md:col-span-3">
+                                    <label class="text-[11px] font-bold text-slate-600">Stream / Video URL</label>
+                                    <input type="text" name="promo_channels[{{ $ch }}][url]"
+                                           value="{{ old('promo_channels.' . $ch . '.url', $chUrl) }}"
+                                           placeholder="udp://@239.0.0.1:12344 or https://..."
+                                           class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="space-y-1 md:col-span-2">
+                                    <label class="text-[11px] font-bold text-slate-600">Local Fallback</label>
+                                    <input type="text" name="promo_channels[{{ $ch }}][localFallback]"
+                                           value="{{ old('promo_channels.' . $ch . '.localFallback', $chFallback) }}"
+                                           placeholder="/sdcard/HotelVideos/1.mp4"
+                                           class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                                </div>
+                            </div>
                         </div>
                     @endfor
                 </div>

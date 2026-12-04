@@ -112,7 +112,7 @@ class FlightDataService
                         'dest_iata' => $f['arr_iata'] ?? '',
                         'scheduled_time' => isset($f['dep_time']) ? Carbon::parse($f['dep_time'])->format('H:i') : '--:--',
                         'estimated_time' => (isset($f['dep_actual']) || isset($f['dep_estimated']) || isset($f['dep_time'])) ? Carbon::parse($f['dep_actual'] ?? $f['dep_estimated'] ?? $f['dep_time'])->format('H:i') : '--:--',
-                        'terminal' => $f['dep_terminal'] ?? 'T2',
+                        'terminal' => $this->resolveLiveTerminal($f['dep_terminal'] ?? null),
                         'gate' => $f['dep_gate'] ?? null,
                         'status' => $status,
                         '_sort' => $depCarbon->timestamp,
@@ -129,7 +129,7 @@ class FlightDataService
                             'dest_iata' => $f['arr_iata'] ?? '',
                             'scheduled_time' => isset($f['dep_time']) ? Carbon::parse($f['dep_time'])->format('H:i') : '--:--',
                             'estimated_time' => (isset($f['dep_actual']) || isset($f['dep_estimated']) || isset($f['dep_time'])) ? Carbon::parse($f['dep_actual'] ?? $f['dep_estimated'] ?? $f['dep_time'])->format('H:i') : '--:--',
-                            'terminal' => $f['dep_terminal'] ?? 'T2',
+                            'terminal' => $this->resolveLiveTerminal($f['dep_terminal'] ?? null),
                             'gate' => $f['dep_gate'] ?? null,
                             'status' => $this->normalizeStatus($f['status'] ?? 'On Time'),
                             '_sort' => isset($f['dep_time']) ? Carbon::parse($f['dep_time'])->timestamp : 0,
@@ -178,7 +178,7 @@ class FlightDataService
                         'origin_iata' => $f['dep_iata'] ?? '',
                         'scheduled_time' => isset($f['arr_time']) ? Carbon::parse($f['arr_time'])->format('H:i') : '--:--',
                         'estimated_time' => (isset($f['arr_actual']) || isset($f['arr_estimated']) || isset($f['arr_time'])) ? Carbon::parse($f['arr_actual'] ?? $f['arr_estimated'] ?? $f['arr_time'])->format('H:i') : '--:--',
-                        'terminal' => $f['arr_terminal'] ?? 'T2',
+                        'terminal' => $this->resolveLiveTerminal($f['arr_terminal'] ?? null),
                         'belt' => $f['arr_baggage'] ?? null,
                         'status' => $status,
                         '_sort' => $arrCarbon->timestamp,
@@ -194,7 +194,7 @@ class FlightDataService
                             'origin_iata' => $f['dep_iata'] ?? '',
                             'scheduled_time' => isset($f['arr_time']) ? Carbon::parse($f['arr_time'])->format('H:i') : '--:--',
                             'estimated_time' => (isset($f['arr_actual']) || isset($f['arr_estimated']) || isset($f['arr_time'])) ? Carbon::parse($f['arr_actual'] ?? $f['arr_estimated'] ?? $f['arr_time'])->format('H:i') : '--:--',
-                            'terminal' => $f['arr_terminal'] ?? 'T2',
+                            'terminal' => $this->resolveLiveTerminal($f['arr_terminal'] ?? null),
                             'belt' => $f['arr_baggage'] ?? null,
                             'status' => $this->normalizeStatus($f['status'] ?? 'Landed'),
                             '_sort' => isset($f['arr_time']) ? Carbon::parse($f['arr_time'])->timestamp : 0,
@@ -269,7 +269,7 @@ class FlightDataService
                 'dest_iata' => substr(explode('(', $route)[1] ?? 'DEL', 0, 3),
                 'scheduled_time' => $depTime->format('H:i'),
                 'estimated_time' => $estDepTime->format('H:i'),
-                'terminal' => ($i % 3 === 0) ? 'T1' : 'T2',
+                'terminal' => $this->resolveFallbackTerminal($iata, $i),
                 'gate' => (string) rand(12, 54),
                 'status' => $statuses[$i % count($statuses)],
             ];
@@ -287,7 +287,7 @@ class FlightDataService
                 'origin_iata' => substr(explode('(', $arrRoute)[1] ?? 'BOM', 0, 3),
                 'scheduled_time' => $arrTime->format('H:i'),
                 'estimated_time' => $arrTime->format('H:i'),
-                'terminal' => ($i % 3 === 0) ? 'T1' : 'T2',
+                'terminal' => $this->resolveFallbackTerminal($iata, $i),
                 'belt' => 'B' . rand(1, 8),
                 'status' => $arrStatus,
             ];
@@ -305,5 +305,37 @@ class FlightDataService
             'departures' => $departures,
             'arrivals' => $arrivals,
         ];
+    }
+
+    /**
+     * Resolve terminal from live flight API data; returns '-' if missing.
+     */
+    private function resolveLiveTerminal(?string $rawTerminal): string
+    {
+        $trimmed = trim((string) ($rawTerminal ?? ''));
+        return $trimmed !== '' ? $trimmed : '-';
+    }
+
+    /**
+     * Resolve terminal for simulated fallback data based on real airport terminal count.
+     */
+    private function resolveFallbackTerminal(string $iata, int $index): string
+    {
+        $code = strtoupper(trim($iata));
+        $multiTerminal = ['BOM', 'DEL', 'BLR', 'MAA', 'CCU', 'HYD', 'COK', 'AMD'];
+        $singleTerminal = [
+            'GOX', 'GOI', 'PNQ', 'IXC', 'GAU', 'JAI', 'LKO', 'SXR', 'TRV', 'CCJ',
+            'IXB', 'PAT', 'BBI', 'IDR', 'NAG', 'VNS', 'ATQ', 'RPR', 'IXR', 'UDR',
+            'JDH', 'IXE', 'TRZ', 'VTZ', 'STV', 'BDQ', 'RAJ', 'IXJ', 'IXL', 'DED',
+            'GOP', 'HBX', 'MYQ', 'CNN', 'VGA', 'TIR', 'CJB', 'IXM',
+        ];
+
+        if (in_array($code, $multiTerminal, true)) {
+            return ($index % 3 === 0) ? 'T1' : 'T2';
+        }
+        if (in_array($code, $singleTerminal, true)) {
+            return 'T1';
+        }
+        return '-';
     }
 }
