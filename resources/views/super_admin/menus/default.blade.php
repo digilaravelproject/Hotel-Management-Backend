@@ -460,10 +460,7 @@
                         
                         <!-- VIEW 1: LIVE EXTRACTED THEME IFRAME (If available) -->
                         <script>
-                            window.tvLoginData = @json([
-                                'hotel' => ['name' => 'Global Master Preview', 'location' => 'Goa'],
-                                'menus' => $currentTree,
-                            ]);
+                            window.tvLoginData = {!! json_encode(['hotel' => ['name' => 'Global Master Preview', 'location' => 'Goa'], 'menus' => $currentTree]) !!};
                         </script>
                         <div id="tvThemeIframeContainer" class="w-full h-full absolute inset-0 {{ $themePreviewUrl ? '' : 'hidden' }} bg-slate-950">
                             @if($themePreviewUrl)
