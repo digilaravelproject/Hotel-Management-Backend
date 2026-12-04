@@ -474,14 +474,16 @@ HTML;
 
                     $mergedTree = array_map(function ($node) use ($existingById) {
                         $ex = $existingById[$node['id']] ?? null;
-                        if ($ex && (!empty($ex['is_custom']) || !empty($ex['custom_name']) || !empty($ex['custom_icon']) || (isset($ex['icon']) && str_starts_with((string) $ex['icon'], 'images/menu_icons/')))) {
+                        $exIconPath = ltrim((string) ($ex['icon'] ?? ''), '/');
+                        if ($ex && (!empty($ex['is_custom']) || !empty($ex['custom_name']) || !empty($ex['custom_icon']) || str_starts_with($exIconPath, 'uploads/menu_icons/') || str_starts_with($exIconPath, 'images/menu_icons/'))) {
                             $node['name'] = $ex['name'] ?? $node['name'];
                             $node['icon'] = $ex['icon'] ?? $node['icon'];
                         }
                         if (!empty($node['sub_menus']) && is_array($node['sub_menus'])) {
                             $node['sub_menus'] = array_map(function ($sub) use ($existingById) {
                                 $exSub = $existingById[$sub['id']] ?? null;
-                                if ($exSub && (!empty($exSub['is_custom']) || !empty($exSub['custom_name']) || !empty($exSub['custom_icon']) || (isset($exSub['icon']) && str_starts_with((string) $exSub['icon'], 'images/menu_icons/')))) {
+                                $exSubIconPath = ltrim((string) ($exSub['icon'] ?? ''), '/');
+                                if ($exSub && (!empty($exSub['is_custom']) || !empty($exSub['custom_name']) || !empty($exSub['custom_icon']) || str_starts_with($exSubIconPath, 'uploads/menu_icons/') || str_starts_with($exSubIconPath, 'images/menu_icons/'))) {
                                     $sub['name'] = $exSub['name'] ?? $sub['name'];
                                     $sub['icon'] = $exSub['icon'] ?? $sub['icon'];
                                 }

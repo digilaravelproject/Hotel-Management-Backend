@@ -56,12 +56,12 @@
     $hiddenCount = 0;
     $groupCount = 0;
 
-    foreach($currentTree as $node) {
+    foreach($currentTree as $_kpiNode) {
         $totalCount++;
-        $isGrp = isset($node['sub_menus']) && is_array($node['sub_menus']);
+        $isGrp = isset($_kpiNode['sub_menus']) && is_array($_kpiNode['sub_menus']);
         if ($isGrp) {
             $groupCount++;
-            foreach($node['sub_menus'] as $sub) {
+            foreach($_kpiNode['sub_menus'] as $sub) {
                 $totalCount++;
                 if (($sub['status'] ?? 'show') !== 'hide') {
                     $visibleCount++;
@@ -70,13 +70,16 @@
                 }
             }
         }
-        if (($node['status'] ?? 'show') !== 'hide') {
+        if (($_kpiNode['status'] ?? 'show') !== 'hide') {
             $visibleCount++;
         } else {
             $hiddenCount++;
         }
     }
 
+    $themeAssetsBaseUrl = (isset($activeTemplate) && !empty($activeTemplate->extracted_path))
+        ? rtrim(asset($activeTemplate->extracted_path), '/')
+        : '';
     $connectedTvCount = $hotel->connectedDevices ? $hotel->connectedDevices->count() : 0;
 @endphp
 
@@ -215,7 +218,7 @@
                              data-is-group="1"
                              data-name="{{ strtolower($nodeTitle) }}"
                              data-custom-name="{{ $nodeTitle }}"
-                             data-icon="{{ $node['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png') }}"
+                             data-icon="{{ $item['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png') }}"
                              data-status="{{ $isShown ? 'visible' : 'hidden' }}">
                             
                             <!-- Group Header Bar -->
@@ -226,9 +229,8 @@
                                     </span>
                                     <label class="relative w-10 h-10 rounded-2xl bg-purple-50 text-[#150A42] border border-purple-100 flex items-center justify-center shrink-0 shadow-2xs cursor-pointer group overflow-hidden" title="Upload custom icon (PNG/WebP/SVG, max 200x200, 350KB)">
                                         @php
-                                            $rawIcon = $node['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png');
-                                            $themeBaseUrl = $themePreviewUrl ? rtrim(dirname($themePreviewUrl), '/') : '';
-                                            $resolvedIcon = str_starts_with($rawIcon, 'http') ? $rawIcon : (str_starts_with($rawIcon, 'assets/') && $themeBaseUrl ? $themeBaseUrl . '/' . $rawIcon : asset($rawIcon));
+                                            $rawIcon = $item['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png');
+                                            $resolvedIcon = str_starts_with($rawIcon, 'http') ? $rawIcon : (str_starts_with($rawIcon, 'assets/') && $themeAssetsBaseUrl ? $themeAssetsBaseUrl . '/' . $rawIcon : asset($rawIcon));
                                         @endphp
                                         <img src="{{ $resolvedIcon }}" alt="{{ $nodeTitle }}" onerror="this.style.display='none'" class="w-6 h-6 object-contain menu-icon-preview">
                                         <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera"></i></span>
@@ -280,8 +282,7 @@
                                             <label class="relative w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 cursor-pointer group overflow-hidden" title="Upload custom icon (PNG/WebP/SVG, max 200x200, 350KB)">
                                                 @php
                                                     $rawSubIcon = $sub['icon'] ?? ($itemCatalog[$subId]['icon'] ?? 'assets/images/icons/hotelinfo.png');
-                                                    $themeBaseUrl = $themePreviewUrl ? rtrim(dirname($themePreviewUrl), '/') : '';
-                                                    $resolvedSubIcon = str_starts_with($rawSubIcon, 'http') ? $rawSubIcon : (str_starts_with($rawSubIcon, 'assets/') && $themeBaseUrl ? $themeBaseUrl . '/' . $rawSubIcon : asset($rawSubIcon));
+                                                    $resolvedSubIcon = str_starts_with($rawSubIcon, 'http') ? $rawSubIcon : (str_starts_with($rawSubIcon, 'assets/') && $themeAssetsBaseUrl ? $themeAssetsBaseUrl . '/' . $rawSubIcon : asset($rawSubIcon));
                                                 @endphp
                                                 <img src="{{ $resolvedSubIcon }}" alt="{{ $subTitle }}" onerror="this.style.display='none'" class="w-5 h-5 object-contain menu-icon-preview">
                                                 <span class="absolute inset-0 bg-black/50 text-white text-[8px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera"></i></span>
@@ -330,7 +331,7 @@
                              data-is-group="0"
                              data-name="{{ strtolower($nodeTitle) }}"
                              data-custom-name="{{ $nodeTitle }}"
-                             data-icon="{{ $node['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png') }}"
+                             data-icon="{{ $item['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png') }}"
                              data-status="{{ $isShown ? 'visible' : 'hidden' }}">
                             
                             <div class="flex items-center space-x-3 min-w-0">
@@ -338,7 +339,11 @@
                                     <i class="fa-solid fa-grip-vertical text-sm"></i>
                                 </span>
                                 <label class="relative w-10 h-10 rounded-2xl bg-slate-100 text-[#150A42] border border-slate-200/80 flex items-center justify-center shrink-0 shadow-2xs cursor-pointer group overflow-hidden" title="Upload custom icon (PNG/WebP/SVG, max 200x200, 350KB)">
-                                    <img src="{{ asset($node['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png')) }}" alt="{{ $nodeTitle }}" class="w-6 h-6 object-contain menu-icon-preview">
+                                    @php
+                                        $rawIcon = $item['icon'] ?? ($itemCatalog[$nodeId]['icon'] ?? 'assets/images/icons/hotelinfo.png');
+                                        $resolvedIcon = str_starts_with($rawIcon, 'http') ? $rawIcon : (str_starts_with($rawIcon, 'assets/') && $themeAssetsBaseUrl ? $themeAssetsBaseUrl . '/' . $rawIcon : asset($rawIcon));
+                                    @endphp
+                                    <img src="{{ $resolvedIcon }}" alt="{{ $nodeTitle }}" onerror="this.style.display='none'" class="w-6 h-6 object-contain menu-icon-preview">
                                     <span class="absolute inset-0 bg-black/50 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-camera"></i></span>
                                     <input type="file" accept=".png,.webp,.svg" class="hidden" onchange="uploadMenuIcon(this)">
                                 </label>
